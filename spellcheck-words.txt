@@ -956,3 +956,6 @@ libasound2
 libudev
 udev
 vendored
+RUSTSEC
+libasound
+liblua
