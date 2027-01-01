@@ -408,14 +408,21 @@ jobs:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        features: 
-          - "desktop"
-          - "can_real"
-          - "modbus_real"
-          - "desktop,can_real"
-          - "desktop,modbus_real"
-          - "can_real,modbus_real"
-          - "desktop,can_real,modbus_real"
+        include:
+          - features: "desktop"
+            cache_features: "desktop"
+          - features: "can_real"
+            cache_features: "can_real"
+          - features: "modbus_real"
+            cache_features: "modbus_real"
+          - features: "desktop,can_real"
+            cache_features: "desktop-can_real"
+          - features: "desktop,modbus_real"
+            cache_features: "desktop-modbus_real"
+          - features: "can_real,modbus_real"
+            cache_features: "can_real-modbus_real"
+          - features: "desktop,can_real,modbus_real"
+            cache_features: "desktop-can_real-modbus_real"
     steps:
       - uses: actions/checkout@v4
       - name: Install Linux system dependencies
@@ -430,9 +437,9 @@ jobs:
             ~/.cargo/registry
             ~/.cargo/git
             target
-          key: ${{ runner.os }}-cargo-${{ replace(matrix.features, ',', '-') }}-${{ hashFiles('**/Cargo.lock') }}
+          key: ${{ runner.os }}-cargo-${{ matrix.cache_features }}-${{ hashFiles('**/Cargo.lock') }}
           restore-keys: |
-            ${{ runner.os }}-cargo-${{ replace(matrix.features, ',', '-') }}-
+            ${{ runner.os }}-cargo-${{ matrix.cache_features }}-
       - name: Build with features
         run: cargo build --workspace --features "${{ matrix.features }}"
       - name: Test with features
