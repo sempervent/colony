@@ -4,9 +4,6 @@
 yanked = "deny"
 unmaintained = "workspace"
 unsound = "workspace"
-ignore = [
-  { id = "RUSTSEC-2026-0543", reason = "chrono 0.4 is unmaintained and has no patched release; cargo audit classifies this as an allowed warning, not a vulnerability" },
-]
 
 [licenses]
 confidence-threshold = 0.8

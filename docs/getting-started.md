@@ -8,16 +8,14 @@ listed separately.
 
 - Git
 - A current stable Rust toolchain (`rustc` / `cargo`)
-- Native libraries required by Bevy, plus Lua 5.4 development files for the
-  `mlua` dependency in `colony-core`
+- A C compiler. `colony-core` builds Lua 5.4 from the vendored `mlua`
+  sources.
+- Native libraries required by Bevy. Ubuntu CI jobs install `pkg-config`,
+  `libasound2-dev`, `libudev-dev`, and `liblua5.4-dev`.
 
-On macOS with Homebrew, Lua 5.4 is keg-only. The local verification build used:
-
-```bash
-export PKG_CONFIG_PATH="/opt/homebrew/opt/lua@5.4/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
-```
-
-Linux CI images need the matching Lua 5.4 package for `pkg-config`.
+The 2027-01-01 follow-up build on macOS succeeded without a Homebrew Lua
+`PKG_CONFIG_PATH`. Linux compile logs first failed on `alsa.pc`, then on
+`libudev.pc`.
 
 ## Clone and build
 
@@ -76,11 +74,13 @@ Observed results on 2027-01-01:
   `job_id`. The handler builds a job object and currently does not enqueue it
   into a running ECS world.
 
-`GET /health` returned HTTP 404. That path is absent from the router.
+`GET /health` returned HTTP 200 JSON with `"status":"healthy"` and
+`"version":"0.1.0"`.
 
-Session start expects a full `GameSetup` body with a nested `scenario` object. A
-body of `{"scenario_id":"first_light_chill","tick_scale":"RealTime"}` returned
-HTTP 422.
+A `POST /session/start` body of
+`{"scenario_id":"first_light_chill","tick_scale":"RealTime"}` returned HTTP 200
+with `"status":"started"`. The handler records those fields. It currently does
+not load a scenario file or start an ECS loop.
 
 ## Desktop application
 
@@ -146,8 +146,6 @@ limitations](status.md).
 | `./target/release/colony-headless --port 8080` | Binary ignores flags; port is hardcoded to 8080 |
 | `./target/release/colony-headless --scenario first_light_chill` | No scenario flag |
 | `./colony-desktop --check-requirements` | Desktop has no such flag |
-| `GET /health` | HTTP 404 |
-| `cargo test -p colony-core --lib` | Test crate failed to compile |
 | Screenshot or recorded replay exhibit | No image or replay artifact available |
 | Live Pages site at `https://sempervent.github.io/colony/` | GitHub 404 until this documentation workflow deploys from `main` |
 

@@ -50,9 +50,10 @@ path. The source comment says a real implementation would start replay
 from that path. That response does not prove that a save was loaded or
 that ticks were replayed.
 
-Session start expects a full `GameSetup` body. A short body of
+A `POST /session/start` body of
 `{"scenario_id":"first_light_chill","tick_scale":"RealTime"}` returned
-HTTP 422 during getting-started checks.
+HTTP 200 with `"status":"started"`. That acknowledgement does not prove
+that a scenario file was loaded or that an ECS loop started.
 
 ## Historical design notes
 

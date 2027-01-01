@@ -94,7 +94,7 @@ Notable gaps observed in this tree:
   systems.
 - Headless replay, session, GPU metrics, and several other routes acknowledge
   the request and return stub payloads.
-- `cargo test -p colony-core --lib` currently fails to compile.
+- `cargo test -p colony-core --lib` passed 75 tests on the verification host.
 
 ## Documentation map
 

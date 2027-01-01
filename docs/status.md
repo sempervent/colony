@@ -119,20 +119,21 @@ inside the game.
 
 ## Tests and CI
 
-- `cargo build --workspace` succeeded on the verification host after Lua 5.4
-  `pkg-config` files were available.
-- `cargo test -p colony-core --lib` passed 75 tests on 2027-01-01 after the
-  crate compiled with the current lockfile. Colony-core integration tests in
-  `crates/colony-core/tests/` also passed on that host.
-- `cargo test --workspace --all-features` is still not a green command path.
-  `colony-io` `test_udp_simulator_loss` failed with 38 packets against an
-  expected 40 to 60. `colony-headless` `e2e_integration` failed with
-  connection refused when no server was listening on port 8080.
+- `cargo build --workspace` succeeded on the verification host with vendored
+  Lua 5.4. A system Lua `pkg-config` file was not required for that build.
+- `cargo test -p colony-core --lib` passed 75 tests on 2027-01-01. Colony-core
+  integration tests in `crates/colony-core/tests/` also passed on that host.
+- `cargo test --workspace --all-features` passed on the verification host on
+  2027-01-01, including `colony-io` simulator tests and headless
+  `e2e_integration`. Those e2e tests start `colony-headless` if `/health` is
+  not already serving.
 - `.github/workflows/verify.yml` describes a large matrix (fmt, clippy `-D
   warnings`, multi-OS build, cargo-audit, cargo-deny, e2e). `deny.toml` is
-  present for cargo-deny. Headless e2e tests expect a live server and JSON
-  fields such as `power_draw_kw` on `/metrics/summary`; that route currently
-  returns a nested `resources` object with canned numbers.
+  present for cargo-deny. `/metrics/summary` still includes canned metric
+  fields alongside a `colony.power_draw_kw` value.
+- Local `cargo audit` reported 0 vulnerabilities and 16 allowed warnings.
+  Local `cargo deny check` failed on `RUSTSEC-2026-0543` because `chrono`
+  0.4 is unmaintained and has no patched release.
 - Historical changelog entries for `0.9.0-rc1` describe coverage, SBOM, and
   release packaging. No matching GitHub Release exists.
 

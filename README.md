@@ -92,10 +92,10 @@ Verified responses:
 - `POST /replay/start` echoes the requested path with
   `"status":"replay_started"`. No replay artifact ships in this repository, so
   playback is unverified.
-- `GET /health` returns HTTP 404.
-
-`POST /session/start` expects a `GameSetup` JSON object with a nested `scenario`
-field.
+- `GET /health` returns HTTP 200 JSON with `"status":"healthy"`.
+- `POST /session/start` with
+  `{"scenario_id":"first_light_chill","tick_scale":"RealTime"}` returns
+  `"status":"started"`. The handler currently does not load a scenario file.
 
 ## Worker and resource dynamics
 
@@ -118,8 +118,6 @@ Each update:
 - GitHub Releases or crates.io packages for `colony-desktop`, `colony-headless`,
   or `colony-mod`
 - A published screenshot or recorded replay
-- Passing `cargo test --workspace` on the current tree (`cargo test -p
-  colony-core --lib` failed to compile during the 2027-01-01 check)
 - Feature-complete parity between desktop ECS state and headless JSON
 
 Older sections of the MkDocs tree still describe a fuller game, including hot
@@ -132,8 +130,9 @@ the status page marks a command as verified.
 cargo build --workspace
 ```
 
-`colony-core` depends on `mlua` with Lua 5.4. The build needs Lua 5.4
-development files visible to `pkg-config`.
+`colony-core` depends on `mlua` with vendored Lua 5.4. The 2027-01-01
+verification build did not need a system Lua `pkg-config` file. Ubuntu CI
+still installs `libasound2-dev` and `libudev-dev` for Bevy.
 
 `make help` lists Makefile targets. `cargo run -p xtask -- --help` lists
 `verify`, `e2e`, `rc`, and `test`.
