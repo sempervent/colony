@@ -1,12 +1,15 @@
 # Getting started
 
-This page lists commands that were executed against the current source tree. Commands that appear in older README or design notes and failed verification are listed separately.
+This page lists commands that were executed against the current source tree.
+Commands that appear in older README or design notes and failed verification are
+listed separately.
 
 ## Prerequisites
 
 - Git
 - A current stable Rust toolchain (`rustc` / `cargo`)
-- Native libraries required by Bevy, plus Lua 5.4 development files for the `mlua` dependency in `colony-core`
+- Native libraries required by Bevy, plus Lua 5.4 development files for the
+  `mlua` dependency in `colony-core`
 
 On macOS with Homebrew, Lua 5.4 is keg-only. The local verification build used:
 
@@ -31,7 +34,8 @@ That build produced these binaries in `target/debug/`:
 - `colony-mod`
 - `xtask`
 
-`make build` also runs `cargo build --workspace`. `make help` prints the Makefile targets.
+`make build` also runs `cargo build --workspace`. `make help` prints the
+Makefile targets.
 
 ## Headless server
 
@@ -62,14 +66,21 @@ curl -sS -X POST http://127.0.0.1:8080/job \
 
 Observed results on 2027-01-01:
 
-- `GET /state/summary` returned HTTP 200 JSON. Colony fields included `power_cap_kw: 1000.0` and `seed: 12345`. The `workers` and `yards` arrays in that handler are currently hardcoded.
+- `GET /state/summary` returned HTTP 200 JSON. Colony fields included
+  `power_cap_kw: 1000.0` and `seed: 12345`. The `workers` and `yards` arrays in
+  that handler are currently hardcoded.
 - `GET /clock` returned `tick_scale: "RealTime"`.
-- `PUT /clock/scale` returned `{"status":"ok","scale":"seconds","value":1}` and a later `GET /clock` showed `{"Seconds":1}`.
-- `POST /job` returned HTTP 200 with `"status":"created"` and a generated `job_id`. The handler builds a job object and currently does not enqueue it into a running ECS world.
+- `PUT /clock/scale` returned `{"status":"ok","scale":"seconds","value":1}` and
+  a later `GET /clock` showed `{"Seconds":1}`.
+- `POST /job` returned HTTP 200 with `"status":"created"` and a generated
+  `job_id`. The handler builds a job object and currently does not enqueue it
+  into a running ECS world.
 
 `GET /health` returned HTTP 404. That path is absent from the router.
 
-Session start expects a full `GameSetup` body with a nested `scenario` object. A body of `{"scenario_id":"first_light_chill","tick_scale":"RealTime"}` returned HTTP 422.
+Session start expects a full `GameSetup` body with a nested `scenario` object. A
+body of `{"scenario_id":"first_light_chill","tick_scale":"RealTime"}` returned
+HTTP 422.
 
 ## Desktop application
 
@@ -77,13 +88,19 @@ Session start expects a full `GameSetup` body with a nested `scenario` object. A
 cargo run --bin colony-desktop
 ```
 
-On macOS the process logged `Creating new window Compute Colony` and stayed running until stopped. `--help` is not a desktop CLI. Screenshot capture failed in the documentation environment (`could not create image from display`), so this site does not include a screenshot.
+On macOS the process logged `Creating new window Compute Colony` and stayed
+running until stopped. `--help` is not a desktop CLI. Screenshot capture failed
+in the documentation environment (`could not create image from display`), so
+this site does not include a screenshot.
 
-Keyboard labels in the current text UI include Space to start, P to pause, and 1/2/3 for FCFS, SJF, and EDF. See the [desktop player notes](player-manual/desktop.md) and confirm behavior in the running window.
+Keyboard labels in the current text UI include Space to start, P to pause, and
+1/2/3 for FCFS, SJF, and EDF. See the [desktop player
+notes](player-manual/desktop.md) and confirm behavior in the running window.
 
 ## Mod CLI
 
-Build and print help from source. Crates.io installs named `colony-mod` or `colony-mod-cli` are unverified for this repository; use the in-tree binary.
+Build and print help from source. Crates.io installs named `colony-mod` or
+`colony-mod-cli` are unverified for this repository; use the in-tree binary.
 
 ```bash
 cargo build --bin colony-mod
@@ -91,7 +108,8 @@ cargo build --bin colony-mod
 ./target/debug/colony-mod --version
 ```
 
-Help lists `new`, `validate`, `sign`, `docs`, and `list`. Version printed `colony-mod 1.0`.
+Help lists `new`, `validate`, `sign`, `docs`, and `list`. Version printed
+`colony-mod 1.0`.
 
 Verified scaffold and validate:
 
@@ -100,7 +118,8 @@ Verified scaffold and validate:
 ./target/debug/colony-mod validate /tmp/com.example.wave3demo
 ```
 
-`validate` exited 0 and reported that WASM op `Op_Example` was missing, which matches the scaffold (source in `ops/example_op.rs`, no compiled WASM artifact).
+`validate` exited 0 and reported that WASM op `Op_Example` was missing, which
+matches the scaffold (source in `ops/example_op.rs`, no compiled WASM artifact).
 
 `colony-mod test` is not a subcommand.
 
@@ -114,7 +133,10 @@ curl -sS -X POST http://127.0.0.1:8080/replay/start \
   -d '{"path":"my_save"}'
 ```
 
-returned `{"status":"replay_started","path":"my_save"}`. The handler currently echoes the path. Treat replay as a stub HTTP surface plus in-core `ReplayLog` types, not as a verified playback product. Details: [Status and limitations](status.md).
+returned `{"status":"replay_started","path":"my_save"}`. The handler currently
+echoes the path. Treat replay as a stub HTTP surface plus in-core `ReplayLog`
+types, not as a verified playback product. Details: [Status and
+limitations](status.md).
 
 ## Commands that failed or were not verified
 
@@ -131,4 +153,5 @@ returned `{"status":"replay_started","path":"my_save"}`. The handler currently e
 
 ## Next
 
-Read [Status and limitations](status.md) for worker/resource dynamics and the boundary between implemented systems and design notes.
+Read [Status and limitations](status.md) for worker/resource dynamics and the
+boundary between implemented systems and design notes.

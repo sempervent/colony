@@ -28,7 +28,7 @@ impl SimClock {
 
     pub fn advance_time(&mut self) {
         let duration = self.advance();
-        self.now = self.now + chrono::Duration::from_std(duration).unwrap_or_default();
+        self.now += chrono::Duration::from_std(duration).unwrap_or_default();
     }
 
     pub fn get_scale_display(&self) -> String {

@@ -8,6 +8,10 @@ on:
       - "mkdocs.yml"
       - "requirements-docs.txt"
       - "README.md"
+      - "test_ui.md"
+      - ".markdownlint-cli2.yaml"
+      - ".spellcheck.yml"
+      - "spellcheck-words.txt"
       - ".github/workflows/docs.yml"
       - ".github/workflows/verify.yml"
   pull_request:
@@ -17,6 +21,10 @@ on:
       - "mkdocs.yml"
       - "requirements-docs.txt"
       - "README.md"
+      - "test_ui.md"
+      - ".markdownlint-cli2.yaml"
+      - ".spellcheck.yml"
+      - "spellcheck-words.txt"
       - ".github/workflows/docs.yml"
       - ".github/workflows/verify.yml"
   workflow_dispatch:
@@ -29,6 +37,24 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  lint-docs:
+    name: Lint Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Install markdownlint-cli2
+        run: npm install --global markdownlint-cli2
+
+      - name: Lint Markdown
+        run: markdownlint-cli2 "docs/**/*.md" "*.md"
+
   build:
     name: Strict MkDocs build
     runs-on: ubuntu-latest
@@ -89,10 +115,68 @@ jobs:
         with:
           path: site
 
+  link-check:
+    name: Check Documentation Links
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install documentation dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-docs.txt
+          pip install linkchecker
+
+      - name: Build documentation
+        run: mkdocs build --strict
+
+      - name: Check links under the /colony/ prefix
+        run: |
+          mkdir -p /tmp/pages-root
+          cp -R site /tmp/pages-root/colony
+          python -m http.server 8766 --directory /tmp/pages-root >/tmp/pages-linkcheck.log 2>&1 &
+          echo $! > /tmp/pages-linkcheck.pid
+          sleep 1
+          linkchecker --check-extern \
+            --ignore-url='^https://github.com/sempervent/colony' \
+            --ignore-url='^https://sempervent.github.io/colony/' \
+            http://127.0.0.1:8766/colony/
+          status=$?
+          kill "$(cat /tmp/pages-linkcheck.pid)"
+          exit $status
+
+  spell-check:
+    name: Spell Check Documentation
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install aspell and pyspelling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y aspell aspell-en
+          python -m pip install --upgrade pip
+          pip install pyspelling
+
+      - name: Run spell check
+        run: pyspelling -c .spellcheck.yml
+
   deploy:
     name: Deploy GitHub Pages
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    needs: build
+    needs: [lint-docs, build, link-check, spell-check]
     runs-on: ubuntu-latest
     permissions:
       contents: read

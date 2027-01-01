@@ -4,13 +4,13 @@ use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ResourceTunables {
-    pub power_cap_kw: f32,          // global cap
-    pub heat_decay_per_tick: f32,   // °C per tick in each yard (ambient pull)
+    pub power_cap_kw: f32,            // global cap
+    pub heat_decay_per_tick: f32,     // °C per tick in each yard (ambient pull)
     pub heat_generated_per_unit: f32, // °C per unit of work (scaled by yard/op)
-    pub bandwidth_total_gbps: f32,  // global shared bus
-    pub bandwidth_tail_exp: f32,    // >1.0, tail latency growth exponent at high util
-    pub thermal_throttle_knee: f32, // fraction of heat_cap where throttle starts (e.g., 0.85)
-    pub thermal_min_throttle: f32,  // floor for throttle multiplier (e.g., 0.4)
+    pub bandwidth_total_gbps: f32,    // global shared bus
+    pub bandwidth_tail_exp: f32,      // >1.0, tail latency growth exponent at high util
+    pub thermal_throttle_knee: f32,   // fraction of heat_cap where throttle starts (e.g., 0.85)
+    pub thermal_min_throttle: f32,    // floor for throttle multiplier (e.g., 0.4)
 }
 
 impl Default for ResourceTunables {
@@ -34,11 +34,17 @@ pub struct GlobalMeters {
 }
 
 impl GlobalMeters {
-    pub fn new() -> Self { 
-        Self { 
-            power_draw_kw: 0.0, 
-            bandwidth_util: 0.0 
-        } 
+    pub fn new() -> Self {
+        Self {
+            power_draw_kw: 0.0,
+            bandwidth_util: 0.0,
+        }
+    }
+}
+
+impl Default for GlobalMeters {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -68,7 +74,7 @@ impl IoRolling {
     pub fn add_bytes(&mut self, n: usize) {
         self.gbits_this_tick += (n as f32 * 8.0) / 1_000_000_000.0;
     }
-    
+
     pub fn take_and_reset(&mut self) -> f32 {
         let v = self.gbits_this_tick;
         self.gbits_this_tick = 0.0;
@@ -77,18 +83,18 @@ impl IoRolling {
 }
 
 pub fn thermal_throttle(heat: f32, cap: f32, knee: f32, floor: f32) -> f32 {
-    if heat < cap * knee { 
-        1.0 
-    } else { 
-        (cap / heat).clamp(floor, 1.0) 
+    if heat < cap * knee {
+        1.0
+    } else {
+        (cap / heat).clamp(floor, 1.0)
     }
 }
 
 // Bandwidth-induced latency multiplier: blows up near saturation
 pub fn bandwidth_latency_multiplier(util: f32, tail_exp: f32) -> f32 {
-    if util <= 0.7 { 
-        1.0 
-    } else { 
-        1.0 + ((util - 0.7) / 0.3).max(0.0).powf(tail_exp) 
+    if util <= 0.7 {
+        1.0
+    } else {
+        1.0 + ((util - 0.7) / 0.3).max(0.0).powf(tail_exp)
     }
 }

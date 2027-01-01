@@ -1,4 +1,4 @@
-use colony_mod::{ModContent, PipelineDef, BlackSwanEvent, TechDef};
+use colony_mod::{BlackSwanEvent, ModContent, PipelineDef, TechDef};
 
 pub fn get_vanilla_content() -> ModContent {
     ModContent {
@@ -12,21 +12,34 @@ fn get_vanilla_pipelines() -> Vec<PipelineDef> {
     vec![
         PipelineDef {
             id: "udp_telemetry_ingest".to_string(),
-            ops: vec!["UdpDemux".to_string(), "Decode".to_string(), "Kalman".to_string(), "Export".to_string()],
+            ops: vec![
+                "UdpDemux".to_string(),
+                "Decode".to_string(),
+                "Kalman".to_string(),
+                "Export".to_string(),
+            ],
             qos: "Balanced".to_string(),
             deadline_ms: 50,
             payload_sz: 4096,
         },
         PipelineDef {
             id: "http_api_processing".to_string(),
-            ops: vec!["HttpParse".to_string(), "Decode".to_string(), "Fft".to_string()],
+            ops: vec![
+                "HttpParse".to_string(),
+                "Decode".to_string(),
+                "Fft".to_string(),
+            ],
             qos: "Latency".to_string(),
             deadline_ms: 100,
             payload_sz: 8192,
         },
         PipelineDef {
             id: "can_bus_monitoring".to_string(),
-            ops: vec!["CanParse".to_string(), "Crc".to_string(), "Kalman".to_string()],
+            ops: vec![
+                "CanParse".to_string(),
+                "Crc".to_string(),
+                "Kalman".to_string(),
+            ],
             qos: "Throughput".to_string(),
             deadline_ms: 10,
             payload_sz: 64,
@@ -85,7 +98,10 @@ fn get_vanilla_tech() -> Vec<TechDef> {
             description: "Isolates workloads to specific NUMA domains".to_string(),
             cost: 200,
             prerequisites: vec!["truth_beacon".to_string()],
-            effects: vec!["isolation_domains=4".to_string(), "corruption_resistance=0.3".to_string()],
+            effects: vec![
+                "isolation_domains=4".to_string(),
+                "corruption_resistance=0.3".to_string(),
+            ],
         },
         TechDef {
             id: "dual_run_adjudicator".to_string(),
@@ -93,7 +109,10 @@ fn get_vanilla_tech() -> Vec<TechDef> {
             description: "Runs critical pipelines twice and compares results".to_string(),
             cost: 300,
             prerequisites: vec!["numa_isolation".to_string()],
-            effects: vec!["accuracy_boost=0.5".to_string(), "latency_penalty=2.0".to_string()],
+            effects: vec![
+                "accuracy_boost=0.5".to_string(),
+                "latency_penalty=2.0".to_string(),
+            ],
         },
     ]
 }

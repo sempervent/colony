@@ -2,6 +2,7 @@
 name = "colony-desktop"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 
 [[bin]]
 name = "colony-desktop"
@@ -15,3 +16,8 @@ colony-core = { path = "../colony-core" }
 colony-io = { path = "../colony-io" }
 serde = { workspace = true }
 ron = { workspace = true }
+
+[features]
+desktop = []
+can_real = []
+modbus_real = []

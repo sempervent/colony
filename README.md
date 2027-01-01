@@ -1,15 +1,24 @@
 # Compute Colony
 
-Compute Colony is a Rust workspace that simulates a computational colony: workers, workyards, jobs, and shared resources such as power, heat, bandwidth, and corruption. The desktop binary uses Bevy. The headless binary uses Tokio and Axum.
+Compute Colony is a Rust workspace that simulates a computational colony:
+workers, workyards, jobs, and shared resources such as power, heat, bandwidth,
+and corruption. The desktop binary uses Bevy. The headless binary uses Tokio and
+Axum.
 
-Public documentation: [https://sempervent.github.io/colony/](https://sempervent.github.io/colony/)  
-Repository: [https://github.com/sempervent/colony](https://github.com/sempervent/colony)
+Public documentation:
+[https://sempervent.github.io/colony/](https://sempervent.github.io/colony/)
+Repository:
+[https://github.com/sempervent/colony](https://github.com/sempervent/colony)
 
-Read [docs/status.md](docs/status.md) for the boundary between implemented systems and design notes. Several headless HTTP routes currently return canned JSON. `colony-core` currently comments out Lua host updates, the mod loader, and hot reload.
+Read [docs/status.md](docs/status.md) for the boundary between implemented
+systems and design notes. Several headless HTTP routes currently return canned
+JSON. `colony-core` currently comments out Lua host updates, the mod loader, and
+hot reload.
 
 ## Verified command path
 
-These commands were executed against this tree on 2027-01-01. `colony-headless` has no CLI flags; the listen address is `0.0.0.0:8080`.
+These commands were executed against this tree on 2027-01-01. `colony-headless`
+has no CLI flags; the listen address is `0.0.0.0:8080`.
 
 ```bash
 git clone https://github.com/sempervent/colony.git
@@ -34,7 +43,8 @@ Desktop:
 cargo run --bin colony-desktop
 ```
 
-On macOS the desktop process created a Bevy window titled `Compute Colony`. This repository does not include a screenshot.
+On macOS the desktop process created a Bevy window titled `Compute Colony`. This
+repository does not include a screenshot.
 
 Mod CLI help, from source:
 
@@ -47,7 +57,7 @@ Help lists `new`, `validate`, `sign`, `docs`, and `list`.
 
 ## Workspace
 
-```
+```text
 crates/
   colony-core/         # ECS types, scheduling, time scaling, resource systems
   colony-io/           # I/O parsers and simulators
@@ -61,41 +71,60 @@ crates/
   xtask/               # verification helper binary
 ```
 
-`colony-core` registers systems for time, power and bandwidth, heat, corruption, dispatch, GPU dispatch, maintenance, faults, debts, black swans, mutations, research, SLA and win/loss, session control, and the WASM host.
+`colony-core` registers systems for time, power and bandwidth, heat, corruption,
+dispatch, GPU dispatch, maintenance, faults, debts, black swans, mutations,
+research, SLA and win/loss, session control, and the WASM host.
 
 ## Headless HTTP
 
-The router in `crates/colony-headless/src/main.rs` includes `/state/summary`, `/clock`, `/clock/scale`, `/job`, scheduler and I/O simulator routes, metrics routes, session/save/replay routes, and `/mods` routes.
+The router in `crates/colony-headless/src/main.rs` includes `/state/summary`,
+`/clock`, `/clock/scale`, `/job`, scheduler and I/O simulator routes, metrics
+routes, session/save/replay routes, and `/mods` routes.
 
 Verified responses:
 
-- `GET /state/summary` returns HTTP 200 JSON with `clock`, `colony`, `workers`, and `yards`. Worker and yard rows in that handler are currently hardcoded.
-- `PUT /clock/scale` with `{"scale":"seconds","value":1}` updates the in-memory clock.
-- `POST /job` returns `"status":"created"`. The handler currently constructs a job and does not enqueue it into a running ECS world.
-- `POST /replay/start` echoes the requested path with `"status":"replay_started"`. No replay artifact ships in this repository, so playback is unverified.
+- `GET /state/summary` returns HTTP 200 JSON with `clock`, `colony`, `workers`,
+  and `yards`. Worker and yard rows in that handler are currently hardcoded.
+- `PUT /clock/scale` with `{"scale":"seconds","value":1}` updates the in-memory
+  clock.
+- `POST /job` returns `"status":"created"`. The handler currently constructs a
+  job and does not enqueue it into a running ECS world.
+- `POST /replay/start` echoes the requested path with
+  `"status":"replay_started"`. No replay artifact ships in this repository, so
+  playback is unverified.
 - `GET /health` returns HTTP 404.
 
-`POST /session/start` expects a `GameSetup` JSON object with a nested `scenario` field.
+`POST /session/start` expects a `GameSetup` JSON object with a nested `scenario`
+field.
 
 ## Worker and resource dynamics
 
-On desktop startup the plugin currently spawns one CPU array, one GPU farm, four CPU workers, two GPU workers, and five sample jobs.
+On desktop startup the plugin currently spawns one CPU array, one GPU farm, four
+CPU workers, two GPU workers, and five sample jobs.
 
 Each update:
 
-- power draw is the sum of yard draw, scaled by debt multipliers; dispatch scale drops when draw exceeds the cap
-- yard heat rises with workload and decays toward 20°C; throttle starts after a configurable knee of heat cap
-- bandwidth utilization is I/O gigabits this tick over the colony bandwidth total; latency grows after utilization 0.7
-- global and per-worker corruption decay each tick and rise with heat, bandwidth stress, and queue starvation
+- power draw is the sum of yard draw, scaled by debt multipliers; dispatch scale
+  drops when draw exceeds the cap
+- yard heat rises with workload and decays toward 20°C; throttle starts after a
+  configurable knee of heat cap
+- bandwidth utilization is I/O gigabits this tick over the colony bandwidth
+  total; latency grows after utilization 0.7
+- global and per-worker corruption decay each tick and rise with heat, bandwidth
+  stress, and queue starvation
 
 ## What this README does not claim
 
-- GitHub Releases or crates.io packages for `colony-desktop`, `colony-headless`, or `colony-mod`
+- GitHub Releases or crates.io packages for `colony-desktop`, `colony-headless`,
+  or `colony-mod`
 - A published screenshot or recorded replay
-- Passing `cargo test --workspace` on the current tree (`cargo test -p colony-core --lib` failed to compile during the 2027-01-01 check)
+- Passing `cargo test --workspace` on the current tree (`cargo test -p
+  colony-core --lib` failed to compile during the 2027-01-01 check)
 - Feature-complete parity between desktop ECS state and headless JSON
 
-Older sections of the MkDocs tree still describe a fuller game, including hot reload and marketplace-style mod install. Use those pages as design notes unless the status page marks a command as verified.
+Older sections of the MkDocs tree still describe a fuller game, including hot
+reload and marketplace-style mod install. Use those pages as design notes unless
+the status page marks a command as verified.
 
 ## Building
 
@@ -103,9 +132,11 @@ Older sections of the MkDocs tree still describe a fuller game, including hot re
 cargo build --workspace
 ```
 
-`colony-core` depends on `mlua` with Lua 5.4. The build needs Lua 5.4 development files visible to `pkg-config`.
+`colony-core` depends on `mlua` with Lua 5.4. The build needs Lua 5.4
+development files visible to `pkg-config`.
 
-`make help` lists Makefile targets. `cargo run -p xtask -- --help` lists `verify`, `e2e`, `rc`, and `test`.
+`make help` lists Makefile targets. `cargo run -p xtask -- --help` lists
+`verify`, `e2e`, `rc`, and `test`.
 
 ## License
 

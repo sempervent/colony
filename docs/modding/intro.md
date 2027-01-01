@@ -1,9 +1,13 @@
 # Modding: Introduction
 
 !!! warning "Documentation status"
-    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
 
-Welcome to the Colony Simulator modding system! This guide will introduce you to the powerful modding capabilities that allow you to extend and customize the simulation.
+Welcome to the Colony Simulator modding system! This guide will introduce you to
+the powerful modding capabilities that allow you to extend and customize the
+simulation.
 
 ## 🎯 What is Modding?
 
@@ -19,7 +23,8 @@ Modding in the Colony Simulator allows you to:
 
 ### WebAssembly (WASM)
 
-WebAssembly provides high-performance, sandboxed execution for custom operations:
+WebAssembly provides high-performance, sandboxed execution for custom
+operations:
 
 - **Performance**: Near-native execution speed
 - **Safety**: Sandboxed execution environment
@@ -41,7 +46,7 @@ Lua provides flexible, event-driven scripting:
 
 Every mod follows a standard structure:
 
-```
+```text
 com.example.mymod/
 ├── mod.toml                  # Mod manifest
 ├── src/
@@ -88,17 +93,20 @@ enqueue_job = false
 ### Creating Your First Mod
 
 1. **Create a new mod**:
+
    ```bash
    colony-mod new com.example.mymod
    cd com.example.mymod
    ```
 
 2. **Edit the manifest**:
+
    ```bash
    vim mod.toml
    ```
 
 3. **Add your code**:
+
    ```bash
    # For WASM operations
    vim src/lib.rs
@@ -108,11 +116,13 @@ enqueue_job = false
    ```
 
 4. **Validate your mod**:
+
    ```bash
    colony-mod validate .
    ```
 
 5. **Test your mod**:
+
    ```bash
    colony-mod test .
    ```
@@ -172,11 +182,13 @@ Mods are granted specific capabilities through the manifest:
 All mods run within strict limits:
 
 #### WASM Limits
+
 - **Fuel Limit**: 5,000,000 units (prevents infinite loops)
 - **Memory Limit**: 64 MB (prevents memory exhaustion)
 - **Execution Time**: 100ms per operation (prevents blocking)
 
 #### Lua Limits
+
 - **Instruction Budget**: 200,000 instructions per event
 - **Memory Limit**: 32 MB (prevents memory exhaustion)
 - **Execution Time**: 50ms per event (prevents blocking)
@@ -347,7 +359,9 @@ Now that you understand modding basics:
 3. **Read Documentation**: Learn the APIs and interfaces
 4. **Join the Community**: Share your creations and get help
 
-The modding system is designed to be powerful yet safe. Whether you're creating simple utility mods or complex gameplay modifications, the system provides the tools and safety guarantees you need.
+The modding system is designed to be powerful yet safe. Whether you're creating
+simple utility mods or complex gameplay modifications, the system provides the
+tools and safety guarantees you need.
 
 ---
 

@@ -1,18 +1,25 @@
 # Player Manual: Basics
 
 !!! warning "Documentation status"
-    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
 
-Welcome to the Colony Simulator! This guide will teach you the fundamentals of managing a computational colony.
+Welcome to the Colony Simulator! This guide will teach you the fundamentals of
+managing a computational colony.
 
 ## 🎯 What is a Colony?
 
-A **colony** is a distributed system of workers that process data through complex pipelines. Your job is to manage resources, handle faults, and keep your colony running efficiently.
+A **colony** is a distributed system of workers that process data through
+complex pipelines. Your job is to manage resources, handle faults, and keep your
+colony running efficiently.
 
 ### Core Concepts
 
-- **Workers**: The heart of your colony, processing data through various operations
-- **Workyards**: Facilities where workers operate (CPU arrays, GPU farms, signal hubs)
+- **Workers**: The heart of your colony, processing data through various
+  operations
+- **Workyards**: Facilities where workers operate (CPU arrays, GPU farms, signal
+  hubs)
 - **Pipelines**: Sequences of operations that transform incoming data
 - **Resources**: Power, heat, bandwidth, and corruption that affect performance
 - **Events**: Black Swans, research breakthroughs, and system failures
@@ -59,6 +66,7 @@ Your colony consumes power to operate:
 - **Power Deficit**: When draw exceeds cap, causing system degradation
 
 **Tips:**
+
 - Monitor power consumption closely
 - Upgrade power capacity before adding more workers
 - Power deficits cause immediate performance loss
@@ -72,6 +80,7 @@ Workers generate heat during operation:
 - **Thermal Throttling**: Automatic performance reduction when heat is high
 
 **Tips:**
+
 - Keep heat below 80% of capacity for optimal performance
 - GPU operations generate more heat than CPU operations
 - High heat increases fault rates
@@ -85,6 +94,7 @@ Data flows through your colony's network:
 - **Latency**: Delay caused by high utilization
 
 **Tips:**
+
 - Monitor bandwidth during peak processing
 - High utilization increases processing delays
 - I/O operations are most affected by bandwidth limits
@@ -98,6 +108,7 @@ Corruption represents system degradation:
 - **Effects**: Higher corruption increases fault rates
 
 **Tips:**
+
 - Keep corruption below 10% for stable operation
 - Research can reduce corruption rates
 - Faults increase corruption significantly
@@ -151,11 +162,13 @@ The dashboard shows critical information:
 ### Power Crisis
 
 **Symptoms:**
+
 - Power draw exceeds capacity
 - System performance degrades
 - Workers may shut down
 
 **Solutions:**
+
 - Reduce worker count temporarily
 - Upgrade power capacity
 - Optimize pipeline efficiency
@@ -163,11 +176,13 @@ The dashboard shows critical information:
 ### Heat Emergency
 
 **Symptoms:**
+
 - Workyard temperatures near maximum
 - Thermal throttling active
 - Increased fault rates
 
 **Solutions:**
+
 - Pause high-heat operations
 - Improve worker efficiency
 - Add cooling systems (research)
@@ -175,11 +190,13 @@ The dashboard shows critical information:
 ### Bandwidth Saturation
 
 **Symptoms:**
+
 - High network utilization
 - Increased processing delays
 - I/O operations failing
 
 **Solutions:**
+
 - Reduce concurrent I/O operations
 - Optimize data flow
 - Upgrade network capacity
@@ -187,11 +204,13 @@ The dashboard shows critical information:
 ### Corruption Spiral
 
 **Symptoms:**
+
 - Corruption field growing rapidly
 - Increasing fault rates
 - System instability
 
 **Solutions:**
+
 - Research corruption reduction
 - Fix underlying fault causes
 - Consider system restart
@@ -253,7 +272,9 @@ Now that you understand the basics:
 3. **Learn**: Read the [Survival Guide](survival.md) for advanced strategies
 4. **Master**: Study [Victory & Loss](victory-loss.md) conditions
 
-Remember: The Colony Simulator is about learning through experimentation. Don't be afraid to fail - each failure teaches you something new about system management!
+Remember: The Colony Simulator is about learning through experimentation. Don't
+be afraid to fail - each failure teaches you something new about system
+management!
 
 ---
 

@@ -1,13 +1,18 @@
 # Guide: How to Add a New Operation
 
 !!! warning "Documentation status"
-    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
 
-This guide will walk you through the process of adding a new operation to the Colony Simulator. Operations are the fundamental building blocks of work in the simulation.
+This guide will walk you through the process of adding a new operation to the
+Colony Simulator. Operations are the fundamental building blocks of work in the
+simulation.
 
 ## Overview
 
-Operations (Ops) are single units of work that can be performed by workers. Each operation has:
+Operations (Ops) are single units of work that can be performed by workers. Each
+operation has:
 
 - **Resource Requirements**: CPU, GPU, I/O, and time costs
 - **Input/Output**: Data that flows through the operation
@@ -294,7 +299,7 @@ colony.ops.register("data_encryption", encryption_op)
 
 ## Step 3: Register the Operation
 
-### Built-in Operations
+### Built-in Operations (Step 3: Register the Operation)
 
 Register in the operation registry:
 
@@ -623,8 +628,10 @@ Adding a new operation to the Colony Simulator involves several steps:
 7. **Document**: Document the operation
 8. **Deploy**: Deploy and monitor the operation
 
-By following these steps and best practices, you can create effective, efficient operations that enhance the Colony Simulator's capabilities.
+By following these steps and best practices, you can create effective, efficient
+operations that enhance the Colony Simulator's capabilities.
 
 ---
 
-**Operations are the building blocks of the Colony Simulator. Creating effective operations is key to building powerful simulations.** 🏭⚙️
+**Operations are the building blocks of the Colony Simulator. Creating effective
+operations is key to building powerful simulations.** 🏭⚙️

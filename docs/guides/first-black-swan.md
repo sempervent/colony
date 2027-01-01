@@ -1,15 +1,21 @@
 # Guide: Survive Your First Black Swan
 
 !!! warning "Documentation status"
-    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
 
-Black Swan events are rare, high-impact events that can drastically alter your colony's state. This guide will help you understand, prepare for, and survive your first Black Swan event.
+Black Swan events are rare, high-impact events that can drastically alter your
+colony's state. This guide will help you understand, prepare for, and survive
+your first Black Swan event.
 
 ## What is a Black Swan?
 
-A Black Swan event is a rare, unpredictable event with severe consequences. In the Colony Simulator, these events can:
+A Black Swan event is a rare, unpredictable event with severe consequences. In
+the Colony Simulator, these events can:
 
-- **Drain Resources**: Suddenly consume large amounts of power, bandwidth, or other resources
+- **Drain Resources**: Suddenly consume large amounts of power, bandwidth, or
+  other resources
 - **Trigger Fault Cascades**: Cause multiple faults to occur simultaneously
 - **Disrupt Systems**: Temporarily disable critical systems or workers
 - **Modify Game Rules**: Change how the simulation behaves
@@ -125,7 +131,7 @@ When a Black Swan occurs:
 4. **Allocate Resources**: Redirect resources to critical needs
 5. **Monitor Progress**: Track response effectiveness
 
-### Resource Management
+### Resource Management (Responding to Black Swans)
 
 During a Black Swan:
 
@@ -152,6 +158,7 @@ After the initial impact:
 **What Happens**: Massive power consumption spike
 
 **Response**:
+
 1. Activate emergency power generation
 2. Reduce non-essential power consumption
 3. Prioritize critical systems
@@ -159,6 +166,7 @@ After the initial impact:
 5. Prepare for potential power failure
 
 **Prevention**:
+
 - Maintain power reserves
 - Diversify power sources
 - Monitor power consumption trends
@@ -169,6 +177,7 @@ After the initial impact:
 **What Happens**: Workers become unresponsive
 
 **Response**:
+
 1. Identify affected workers
 2. Attempt to reset workers
 3. Redistribute work to available workers
@@ -176,6 +185,7 @@ After the initial impact:
 5. Monitor worker status
 
 **Prevention**:
+
 - Maintain worker redundancy
 - Monitor worker health
 - Implement worker rotation
@@ -186,6 +196,7 @@ After the initial impact:
 **What Happens**: Multiple faults occur simultaneously
 
 **Response**:
+
 1. Stop the cascade if possible
 2. Prioritize fault recovery
 3. Isolate affected systems
@@ -193,6 +204,7 @@ After the initial impact:
 5. Monitor for additional faults
 
 **Prevention**:
+
 - Implement fault isolation
 - Maintain system redundancy
 - Monitor fault patterns
@@ -203,6 +215,7 @@ After the initial impact:
 **What Happens**: Critical systems fail
 
 **Response**:
+
 1. Activate backup systems
 2. Isolate the failure
 3. Attempt system recovery
@@ -210,6 +223,7 @@ After the initial impact:
 5. Monitor system status
 
 **Prevention**:
+
 - Maintain system redundancy
 - Implement failover systems
 - Monitor system health
@@ -313,17 +327,22 @@ After the initial impact:
 
 ## Conclusion
 
-Black Swan events are challenging but survivable. By understanding what they are, preparing for them, and responding effectively, you can not only survive but also learn and improve from these experiences.
+Black Swan events are challenging but survivable. By understanding what they
+are, preparing for them, and responding effectively, you can not only survive
+but also learn and improve from these experiences.
 
 Remember:
+
 - **Prepare**: Maintain reserves and redundancy
 - **Monitor**: Watch for warning signs
 - **Respond**: Act quickly and effectively
 - **Recover**: Restore systems gradually
 - **Learn**: Use the experience to improve
 
-With proper preparation and response, you can turn Black Swan events from disasters into opportunities for improvement and growth.
+With proper preparation and response, you can turn Black Swan events from
+disasters into opportunities for improvement and growth.
 
 ---
 
-**Black Swans are inevitable, but with proper preparation and response, you can survive and thrive.** 🏭⚡
+**Black Swans are inevitable, but with proper preparation and response, you can
+survive and thrive.** 🏭⚡

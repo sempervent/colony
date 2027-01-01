@@ -1,17 +1,24 @@
 # Developer Docs: Corruption & Faults
 
 !!! warning "Documentation status"
-    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
 
-The corruption and fault system is a core mechanic that adds unpredictability and challenge to the Colony Simulator. This document explains how corruption spreads, how faults occur, and how to implement robust fault handling.
+The corruption and fault system is a core mechanic that adds unpredictability
+and challenge to the Colony Simulator. This document explains how corruption
+spreads, how faults occur, and how to implement robust fault handling.
 
 ## Overview
 
-The corruption and fault system simulates the inherent instability and entropy in complex systems. As corruption builds up, the likelihood of faults increases, creating cascading failures that players must manage.
+The corruption and fault system simulates the inherent instability and entropy
+in complex systems. As corruption builds up, the likelihood of faults increases,
+creating cascading failures that players must manage.
 
 ### Key Concepts
 
-- **Corruption Field**: A global environmental factor that increases fault probability
+- **Corruption Field**: A global environmental factor that increases fault
+  probability
 - **Soft Faults**: Temporary errors that cause job retries
 - **Sticky Faults**: Persistent errors that require worker intervention
 - **Fault Propagation**: How faults spread through the system
@@ -573,4 +580,6 @@ mod integration_tests {
 
 ---
 
-**The corruption and fault system adds realistic complexity to the Colony Simulator. Understanding and managing these systems is key to building resilient simulations.** 🏭⚡
+**The corruption and fault system adds realistic complexity to the Colony
+Simulator. Understanding and managing these systems is key to building resilient
+simulations.** 🏭⚡

@@ -1,5 +1,5 @@
-use serde::{Deserialize, Serialize};
 use super::{Op, Pipeline};
+use serde::{Deserialize, Serialize};
 
 #[derive(Serialize, Deserialize, Clone)]
 pub struct PipelineDef {
@@ -12,7 +12,8 @@ pub struct PipelineDef {
 
 impl PipelineDef {
     pub fn to_pipeline(&self) -> Result<Pipeline, String> {
-        let ops: Result<Vec<Op>, _> = self.ops
+        let ops: Result<Vec<Op>, _> = self
+            .ops
             .iter()
             .map(|op_str| match op_str.as_str() {
                 "UdpDemux" => Ok(Op::UdpDemux),
@@ -43,13 +44,13 @@ impl PipelineDef {
 
 pub fn builtin_pipelines() -> Vec<Pipeline> {
     vec![
-        Pipeline { 
-            ops: vec![Op::UdpDemux, Op::Decode, Op::Kalman, Op::Export], 
-            mutation_tag: None 
+        Pipeline {
+            ops: vec![Op::UdpDemux, Op::Decode, Op::Kalman, Op::Export],
+            mutation_tag: None,
         },
-        Pipeline { 
-            ops: vec![Op::HttpParse, Op::HttpExport], 
-            mutation_tag: None 
+        Pipeline {
+            ops: vec![Op::HttpParse, Op::HttpExport],
+            mutation_tag: None,
         },
     ]
 }
@@ -65,7 +66,13 @@ pub fn get_pipeline_by_id(id: &str) -> Option<Pipeline> {
             mutation_tag: None,
         }),
         "can_telemetry" => Some(Pipeline {
-            ops: vec![Op::Decode, Op::Kalman, Op::GpuPreprocess, Op::Yolo, Op::GpuExport],
+            ops: vec![
+                Op::Decode,
+                Op::Kalman,
+                Op::GpuPreprocess,
+                Op::Yolo,
+                Op::GpuExport,
+            ],
             mutation_tag: None,
         }),
         "modbus_poll" => Some(Pipeline {

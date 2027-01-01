@@ -1,10 +1,10 @@
-use bevy::prelude::*;
-use colony_modsdk::{HotReloadTransaction, HotReloadStatus, ShadowWorldResult, KpiDeltas};
-use std::collections::HashMap;
 use anyhow::Result;
+use bevy::prelude::*;
+use colony_modsdk::{HotReloadStatus, HotReloadTransaction, KpiDeltas, ShadowWorldResult};
+use std::collections::HashMap;
 
 /// Hot reload manager for atomic mod updates
-#[derive(Resource, Default)]
+#[derive(Resource)]
 pub struct HotReloadManager {
     pub active_transactions: HashMap<String, HotReloadTransaction>,
     pub shadow_world_state: Option<ShadowWorldState>,
@@ -50,13 +50,19 @@ impl Default for ValidationThresholds {
     fn default() -> Self {
         Self {
             max_deadline_hit_rate_change: 3.0, // ±3%
-            max_power_draw_change: 10.0, // +10%
-            max_bandwidth_util_change: 5.0, // ±5%
+            max_power_draw_change: 10.0,       // +10%
+            max_bandwidth_util_change: 5.0,    // ±5%
             max_corruption_field_change: 0.05, // ±0.05
-            max_heat_level_change: 5.0, // ±5°C
-            max_gpu_util_change: 10.0, // ±10%
-            max_vram_usage_change: 20.0, // +20%
+            max_heat_level_change: 5.0,        // ±5°C
+            max_gpu_util_change: 10.0,         // ±10%
+            max_vram_usage_change: 20.0,       // +20%
         }
+    }
+}
+
+impl Default for HotReloadManager {
+    fn default() -> Self {
+        Self::new()
     }
 }
 
@@ -72,13 +78,17 @@ impl HotReloadManager {
 
     pub fn start_hot_reload(&mut self, transaction: HotReloadTransaction) -> Result<()> {
         if self.active_transactions.contains_key(&transaction.mod_id) {
-            return Err(anyhow::anyhow!("Hot reload already in progress for mod: {}", transaction.mod_id));
+            return Err(anyhow::anyhow!(
+                "Hot reload already in progress for mod: {}",
+                transaction.mod_id
+            ));
         }
 
         let mut transaction = transaction;
         transaction.status = HotReloadStatus::Validating;
-        
-        self.active_transactions.insert(transaction.mod_id.clone(), transaction);
+
+        self.active_transactions
+            .insert(transaction.mod_id.clone(), transaction);
         Ok(())
     }
 
@@ -99,8 +109,13 @@ impl HotReloadManager {
         Ok(())
     }
 
-    pub fn update_shadow_world(&mut self, current_kpis: KpiSnapshot) -> Result<Option<ShadowWorldResult>> {
-        let shadow_state = self.shadow_world_state.as_mut()
+    pub fn update_shadow_world(
+        &mut self,
+        current_kpis: KpiSnapshot,
+    ) -> Result<Option<ShadowWorldResult>> {
+        let shadow_state = self
+            .shadow_world_state
+            .as_mut()
             .ok_or_else(|| anyhow::anyhow!("No shadow world running"))?;
 
         shadow_state.current_kpis = current_kpis;
@@ -108,7 +123,8 @@ impl HotReloadManager {
 
         if shadow_state.ticks_simulated >= shadow_state.max_ticks {
             // Shadow world simulation complete
-            let result = self.evaluate_shadow_world_result(shadow_state)?;
+            let snapshot = shadow_state.clone();
+            let result = self.evaluate_shadow_world_result(&snapshot)?;
             self.shadow_world_state = None;
             return Ok(Some(result));
         }
@@ -116,14 +132,20 @@ impl HotReloadManager {
         Ok(None)
     }
 
-    fn evaluate_shadow_world_result(&self, shadow_state: &ShadowWorldState) -> Result<ShadowWorldResult> {
-        let kpi_deltas = self.calculate_kpi_deltas(&shadow_state.baseline_kpis, &shadow_state.current_kpis);
-        
+    fn evaluate_shadow_world_result(
+        &self,
+        shadow_state: &ShadowWorldState,
+    ) -> Result<ShadowWorldResult> {
+        let kpi_deltas =
+            self.calculate_kpi_deltas(&shadow_state.baseline_kpis, &shadow_state.current_kpis);
+
         let mut errors = Vec::new();
         let mut warnings = Vec::new();
 
         // Check validation thresholds
-        if kpi_deltas.deadline_hit_rate_change.abs() > self.validation_thresholds.max_deadline_hit_rate_change {
+        if kpi_deltas.deadline_hit_rate_change.abs()
+            > self.validation_thresholds.max_deadline_hit_rate_change
+        {
             errors.push(format!(
                 "Deadline hit rate change too large: {:.2}% (max: {:.2}%)",
                 kpi_deltas.deadline_hit_rate_change,
@@ -134,12 +156,13 @@ impl HotReloadManager {
         if kpi_deltas.power_draw_change > self.validation_thresholds.max_power_draw_change {
             errors.push(format!(
                 "Power draw increase too large: {:.2}% (max: {:.2}%)",
-                kpi_deltas.power_draw_change,
-                self.validation_thresholds.max_power_draw_change
+                kpi_deltas.power_draw_change, self.validation_thresholds.max_power_draw_change
             ));
         }
 
-        if kpi_deltas.bandwidth_util_change.abs() > self.validation_thresholds.max_bandwidth_util_change {
+        if kpi_deltas.bandwidth_util_change.abs()
+            > self.validation_thresholds.max_bandwidth_util_change
+        {
             warnings.push(format!(
                 "Bandwidth utilization change: {:.2}% (max: {:.2}%)",
                 kpi_deltas.bandwidth_util_change,
@@ -147,7 +170,9 @@ impl HotReloadManager {
             ));
         }
 
-        if kpi_deltas.corruption_field_change.abs() > self.validation_thresholds.max_corruption_field_change {
+        if kpi_deltas.corruption_field_change.abs()
+            > self.validation_thresholds.max_corruption_field_change
+        {
             errors.push(format!(
                 "Corruption field change too large: {:.3} (max: {:.3})",
                 kpi_deltas.corruption_field_change,
@@ -186,7 +211,9 @@ impl HotReloadManager {
             },
             bandwidth_util_change: current.bandwidth_util - baseline.bandwidth_util,
             corruption_field_change: current.corruption_field - baseline.corruption_field,
-            heat_levels_change: current.heat_levels.iter()
+            heat_levels_change: current
+                .heat_levels
+                .iter()
                 .zip(baseline.heat_levels.iter())
                 .map(|(curr, base)| curr - base)
                 .collect(),
@@ -229,7 +256,9 @@ impl HotReloadManager {
     }
 
     pub fn get_shadow_world_progress(&self) -> Option<(u32, u32)> {
-        self.shadow_world_state.as_ref().map(|s| (s.ticks_simulated, s.max_ticks))
+        self.shadow_world_state
+            .as_ref()
+            .map(|s| (s.ticks_simulated, s.max_ticks))
     }
 
     pub fn set_validation_thresholds(&mut self, thresholds: ValidationThresholds) {
@@ -248,16 +277,24 @@ pub fn process_hot_reload_system(
 ) {
     // Process active transactions
     let mut completed_transactions = Vec::new();
-    
-    for (mod_id, transaction) in &mut hot_reload_manager.active_transactions {
-        match transaction.status {
-            HotReloadStatus::Validating => {
-                // Start shadow world validation
-                if let Err(e) = hot_reload_manager.start_shadow_world(mod_id, KpiSnapshot::default()) {
-                    eprintln!("Failed to start shadow world for {}: {}", mod_id, e);
-                    transaction.status = HotReloadStatus::Failed;
-                }
+    let validating: Vec<String> = hot_reload_manager
+        .active_transactions
+        .iter()
+        .filter(|(_, transaction)| transaction.status == HotReloadStatus::Validating)
+        .map(|(mod_id, _)| mod_id.clone())
+        .collect();
+
+    for mod_id in validating {
+        if let Err(e) = hot_reload_manager.start_shadow_world(&mod_id, KpiSnapshot::default()) {
+            eprintln!("Failed to start shadow world for {}: {}", mod_id, e);
+            if let Some(transaction) = hot_reload_manager.active_transactions.get_mut(&mod_id) {
+                transaction.status = HotReloadStatus::Failed;
             }
+        }
+    }
+
+    for (mod_id, transaction) in &hot_reload_manager.active_transactions {
+        match transaction.status {
             HotReloadStatus::Applied | HotReloadStatus::Failed | HotReloadStatus::Reverted => {
                 completed_transactions.push(mod_id.clone());
             }
@@ -276,13 +313,17 @@ pub fn update_shadow_world_system(
     mut hot_reload_manager: ResMut<HotReloadManager>,
     // TODO: Add resources needed for KPI collection
 ) {
-    if let Some(shadow_state) = &hot_reload_manager.shadow_world_state {
+    let mod_id = hot_reload_manager
+        .shadow_world_state
+        .as_ref()
+        .map(|shadow_state| shadow_state.mod_id.clone());
+    if let Some(mod_id) = mod_id {
         // Collect current KPIs
         let current_kpis = KpiSnapshot::default(); // TODO: Collect actual KPIs
-        
+
         if let Ok(Some(result)) = hot_reload_manager.update_shadow_world(current_kpis) {
             // Shadow world simulation complete
-            if let Some(transaction) = hot_reload_manager.active_transactions.get_mut(&shadow_state.mod_id) {
+            if let Some(transaction) = hot_reload_manager.active_transactions.get_mut(&mod_id) {
                 transaction.shadow_world_result = Some(result.clone());
                 transaction.status = if result.success {
                     HotReloadStatus::Ready
@@ -356,14 +397,14 @@ mod tests {
     #[test]
     fn test_hot_reload_manager_operations() {
         let mut manager = HotReloadManager::new();
-        
+
         // Test shadow world state
         assert!(!manager.is_shadow_world_running());
         assert!(manager.get_shadow_world_progress().is_none());
-        
+
         // Test active transactions
         assert!(manager.get_active_transactions().is_empty());
-        
+
         // Test configuration
         manager.set_dry_run_ticks(200);
         assert_eq!(manager.dry_run_ticks, 200);
@@ -372,7 +413,7 @@ mod tests {
     #[test]
     fn test_kpi_delta_calculation() {
         let manager = HotReloadManager::new();
-        
+
         let baseline = KpiSnapshot {
             deadline_hit_rate: 99.0,
             power_draw_kw: 800.0,
@@ -394,11 +435,11 @@ mod tests {
         };
 
         let deltas = manager.calculate_kpi_deltas(&baseline, &current);
-        
-        assert_eq!(deltas.deadline_hit_rate_change, -0.5);
-        assert_eq!(deltas.power_draw_change, 6.25); // (850-800)/800 * 100
-        assert_eq!(deltas.bandwidth_util_change, 0.05);
-        assert_eq!(deltas.corruption_field_change, 0.02);
+
+        assert!((deltas.deadline_hit_rate_change - -0.5).abs() < 1e-5);
+        assert!((deltas.power_draw_change - 6.25).abs() < 1e-5); // (850-800)/800 * 100
+        assert!((deltas.bandwidth_util_change - 0.05).abs() < 1e-5);
+        assert!((deltas.corruption_field_change - 0.02).abs() < 1e-5);
         assert_eq!(deltas.heat_levels_change, vec![2.0, 2.0]);
     }
 }

@@ -1,9 +1,13 @@
 # Modding: Hot Reload
 
 !!! warning "Documentation status"
-    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
 
-Hot reload functionality allows you to update and reload mods at runtime without restarting the game. This guide explains how hot reload works, how to use it, and how to create hot-reloadable mods.
+Hot reload functionality allows you to update and reload mods at runtime without
+restarting the game. This guide explains how hot reload works, how to use it,
+and how to create hot-reloadable mods.
 
 ## Overview
 
@@ -267,7 +271,7 @@ impl HotReloadManager {
 }
 ```
 
-### Mod Reloading
+### Mod Reloading (Mod Reloading)
 
 ```rust
 impl HotReloadManager {
@@ -760,4 +764,6 @@ colony.events.register("mod_loaded", on_mod_loaded)
 
 ---
 
-**Hot reload provides powerful development capabilities for the Colony Simulator. Understanding these concepts is key to efficient mod development.** 🏭🔄
+**Hot reload provides powerful development capabilities for the Colony
+Simulator. Understanding these concepts is key to efficient mod development.**
+🏭🔄

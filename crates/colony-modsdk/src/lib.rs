@@ -1,12 +1,12 @@
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 /// Mod manifest defining the mod's metadata, entrypoints, and capabilities
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct ModManifest {
-    pub id: String,              // "com.yourid.packetalchemy"
+    pub id: String, // "com.yourid.packetalchemy"
     pub name: String,
-    pub version: String,         // semver
+    pub version: String, // semver
     pub authors: Vec<String>,
     pub description: Option<String>,
     pub entrypoints: Entrypoints,
@@ -29,13 +29,13 @@ pub struct Entrypoints {
 /// Capabilities defining what the mod is allowed to do
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct Capabilities {
-    pub sim_time: bool,     // read-only access to simulation time
-    pub rng: bool,          // deterministic RNG handle
-    pub metrics_read: bool, // read KPIs and metrics
-    pub enqueue_job: bool,  // push jobs into queues
-    pub log_debug: bool,    // write debug logs
+    pub sim_time: bool,        // read-only access to simulation time
+    pub rng: bool,             // deterministic RNG handle
+    pub metrics_read: bool,    // read KPIs and metrics
+    pub enqueue_job: bool,     // push jobs into queues
+    pub log_debug: bool,       // write debug logs
     pub modify_tunables: bool, // modify system tunables
-    pub trigger_events: bool, // trigger Black Swan events
+    pub trigger_events: bool,  // trigger Black Swan events
 }
 
 /// Specification for a WASM operation
@@ -296,7 +296,11 @@ impl ModManifest {
         // Validate ID format
         if self.id.is_empty() {
             errors.push("Mod ID cannot be empty".to_string());
-        } else if !self.id.chars().all(|c| c.is_alphanumeric() || c == '.' || c == '-' || c == '_') {
+        } else if !self
+            .id
+            .chars()
+            .all(|c| c.is_alphanumeric() || c == '.' || c == '-' || c == '_')
+        {
             errors.push("Mod ID contains invalid characters".to_string());
         }
 
@@ -382,11 +386,8 @@ mod tests {
 
     #[test]
     fn test_mod_manifest_creation() {
-        let manifest = ModManifest::new(
-            "com.test.mymod".to_string(),
-            "My Test Mod".to_string(),
-        );
-        
+        let manifest = ModManifest::new("com.test.mymod".to_string(), "My Test Mod".to_string());
+
         assert_eq!(manifest.id, "com.test.mymod");
         assert_eq!(manifest.name, "My Test Mod");
         assert_eq!(manifest.version, "0.1.0");
@@ -394,29 +395,28 @@ mod tests {
 
     #[test]
     fn test_mod_manifest_validation() {
-        let mut manifest = ModManifest::new(
-            "com.test.mymod".to_string(),
-            "My Test Mod".to_string(),
-        );
-        
+        let mut manifest =
+            ModManifest::new("com.test.mymod".to_string(), "My Test Mod".to_string());
+
         let result = manifest.validate();
         assert!(result.valid);
-        assert!(result.warnings.contains(&"No entrypoints specified".to_string()));
-        
+        assert!(result
+            .warnings
+            .contains(&"No entrypoints specified".to_string()));
+
         // Test invalid ID
         manifest.id = "invalid id with spaces".to_string();
         let result = manifest.validate();
         assert!(!result.valid);
-        assert!(result.errors.contains(&"Mod ID contains invalid characters".to_string()));
+        assert!(result
+            .errors
+            .contains(&"Mod ID contains invalid characters".to_string()));
     }
 
     #[test]
     fn test_mod_registry_entry() {
-        let manifest = ModManifest::new(
-            "com.test.mymod".to_string(),
-            "My Test Mod".to_string(),
-        );
-        
+        let manifest = ModManifest::new("com.test.mymod".to_string(), "My Test Mod".to_string());
+
         let entry = ModRegistryEntry::new(manifest);
         assert!(entry.enabled);
         assert_eq!(entry.manifest.id, "com.test.mymod");
@@ -429,7 +429,7 @@ mod tests {
             LogLevel::Info,
             "Test message".to_string(),
         );
-        
+
         assert_eq!(log.mod_id, "com.test.mymod");
         assert_eq!(log.level, LogLevel::Info);
         assert_eq!(log.message, "Test message");

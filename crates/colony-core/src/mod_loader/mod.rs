@@ -1,7 +1,7 @@
-pub mod registry;
 pub mod discovery;
+pub mod registry;
 pub mod validation;
 
-pub use registry::*;
 pub use discovery::*;
+pub use registry::*;
 pub use validation::*;

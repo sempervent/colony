@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 use std::collections::VecDeque;
 
 #[derive(Default, Clone, Debug, Serialize, Deserialize)]
@@ -47,13 +47,13 @@ impl SlaWindow {
 
 #[derive(bevy::prelude::Resource, Default, Clone, Debug, Serialize, Deserialize)]
 pub struct WinLossState {
-    pub achieved_days: u32,             // consecutive days meeting SLA
+    pub achieved_days: u32, // consecutive days meeting SLA
     pub doom: bool,
     pub victory: bool,
-    pub score: i64,                     // composite metric
-    pub doom_reason: Option<String>,    // reason for loss
-    pub victory_time: Option<u64>,      // tick when victory achieved
-    pub doom_time: Option<u64>,         // tick when doom occurred
+    pub score: i64,                  // composite metric
+    pub doom_reason: Option<String>, // reason for loss
+    pub victory_time: Option<u64>,   // tick when victory achieved
+    pub doom_time: Option<u64>,      // tick when doom occurred
 }
 
 impl WinLossState {
@@ -94,13 +94,14 @@ impl SlaTracker {
 
     pub fn add_deadline_result(&mut self, hit: bool, current_tick: u64) {
         self.current_window.add_result(hit);
-        
+
         // Check if we need to advance to a new window
         let current_day = current_tick / self.ticks_per_day;
         if current_day >= self.window_size_days as u64 {
             // Move current window to history and start new one
             self.windows.push_back(self.current_window.clone());
-            if self.windows.len() > 10 { // Keep only last 10 windows
+            if self.windows.len() > 10 {
+                // Keep only last 10 windows
                 self.windows.pop_front();
             }
             self.current_window = SlaWindow::new(self.window_size_days);
@@ -140,10 +141,10 @@ pub fn update_sla_window(
     // TODO: Add event reader for deadline hits/misses
 ) {
     let current_tick = clock.now.timestamp_millis() as u64 / 16;
-    
+
     // For now, simulate some deadline results
     // In a real implementation, this would read from actual job completion events
-    let simulated_hit = (current_tick % 10) != 0; // 90% hit rate
+    let simulated_hit = !current_tick.is_multiple_of(10); // 90% hit rate
     sla_tracker.add_deadline_result(simulated_hit, current_tick);
 }
 
@@ -151,8 +152,8 @@ pub fn eval_victory(
     victory_rules: &super::game_config::VictoryRules,
     sla_tracker: &SlaTracker,
     corruption_field: f32,
-    current_tick: u64,
-    ticks_per_day: u64,
+    _current_tick: u64,
+    _ticks_per_day: u64,
 ) -> bool {
     // Check corruption threshold
     if corruption_field > victory_rules.max_corruption_field {
@@ -166,7 +167,8 @@ pub fn eval_victory(
     }
 
     // Check consecutive good days
-    let consecutive_days = sla_tracker.get_consecutive_good_days(victory_rules.min_deadline_hit_pct);
+    let consecutive_days =
+        sla_tracker.get_consecutive_good_days(victory_rules.min_deadline_hit_pct);
     consecutive_days >= victory_rules.target_uptime_days
 }
 
@@ -242,7 +244,7 @@ pub fn compute_score(
 
 pub fn win_loss_system(
     mut win_loss_state: ResMut<WinLossState>,
-    mut sla_tracker: ResMut<SlaTracker>,
+    sla_tracker: ResMut<SlaTracker>,
     colony: Res<super::Colony>,
     fault_kpis: Res<super::FaultKpi>,
     black_swan_index: Res<super::BlackSwanIndex>,
@@ -263,15 +265,34 @@ pub fn win_loss_system(
     let loss_rules = super::game_config::LossRules::default();
 
     // Check for victory
-    if eval_victory(&victory_rules, &sla_tracker, colony.corruption_field, current_tick, ticks_per_day) {
+    if eval_victory(
+        &victory_rules,
+        &sla_tracker,
+        colony.corruption_field,
+        current_tick,
+        ticks_per_day,
+    ) {
         win_loss_state.victory = true;
         win_loss_state.victory_time = Some(current_tick);
-        win_loss_state.score = compute_score(&victory_rules, &sla_tracker, &research_state, current_tick, ticks_per_day);
+        win_loss_state.score = compute_score(
+            &victory_rules,
+            &sla_tracker,
+            &research_state,
+            current_tick,
+            ticks_per_day,
+        );
         println!("VICTORY! Score: {}", win_loss_state.score);
     }
 
     // Check for loss
-    let (is_doom, doom_reason) = eval_loss(&loss_rules, &colony, &fault_kpis, &black_swan_index, current_tick, ticks_per_day);
+    let (is_doom, doom_reason) = eval_loss(
+        &loss_rules,
+        &colony,
+        &fault_kpis,
+        &black_swan_index,
+        current_tick,
+        ticks_per_day,
+    );
     if is_doom {
         win_loss_state.doom = true;
         win_loss_state.doom_time = Some(current_tick);
@@ -288,11 +309,11 @@ mod tests {
     fn test_sla_window() {
         let mut window = SlaWindow::new(7);
         assert_eq!(window.hit_rate(), 100.0);
-        
+
         window.add_result(true);
         window.add_result(false);
         window.add_result(true);
-        
+
         assert_eq!(window.hits, 2);
         assert_eq!(window.total, 3);
         assert_eq!(window.hit_rate(), 66.66667);
@@ -301,11 +322,11 @@ mod tests {
     #[test]
     fn test_sla_tracker() {
         let mut tracker = SlaTracker::new(7, 1000);
-        
+
         for i in 0..10 {
             tracker.add_deadline_result(i % 3 != 0, i); // ~67% hit rate
         }
-        
+
         assert!(tracker.current_window.total > 0);
     }
 
@@ -313,7 +334,7 @@ mod tests {
     fn test_win_loss_state() {
         let mut state = WinLossState::new();
         assert!(!state.is_game_over());
-        
+
         state.victory = true;
         assert!(state.is_game_over());
     }
@@ -322,17 +343,23 @@ mod tests {
     fn test_victory_evaluation() {
         let victory_rules = super::super::game_config::VictoryRules::default();
         let mut tracker = SlaTracker::new(7, 1000);
-        
+
         // Add some good results
         for _ in 0..100 {
             tracker.add_deadline_result(true, 0);
         }
-        
+
         let corruption_field = 0.2; // Below threshold
         let current_tick = 0;
         let ticks_per_day = 1000;
-        
+
         // Should not be victory yet (need consecutive days)
-        assert!(!eval_victory(&victory_rules, &tracker, corruption_field, current_tick, ticks_per_day));
+        assert!(!eval_victory(
+            &victory_rules,
+            &tracker,
+            corruption_field,
+            current_tick,
+            ticks_per_day
+        ));
     }
 }

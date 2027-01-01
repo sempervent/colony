@@ -1,9 +1,13 @@
 # Modding: CLI Tools
 
 !!! warning "Documentation status"
-    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
 
-The Colony Mod CLI provides comprehensive tools for creating, managing, and testing mods. This guide explains how to use the CLI tools effectively for mod development.
+The Colony Mod CLI provides comprehensive tools for creating, managing, and
+testing mods. This guide explains how to use the CLI tools effectively for mod
+development.
 
 ## Overview
 
@@ -104,7 +108,7 @@ colony-mod new my-awesome-mod --capabilities "sim_time,enqueue_job,event_registe
 
 The CLI creates a standard mod structure:
 
-```
+```text
 my-awesome-mod/
 ├── mod.toml              # Mod manifest
 ├── src/                  # Source code
@@ -551,4 +555,5 @@ colony-mod errors list
 
 ---
 
-**The Colony Mod CLI provides powerful tools for mod development. Understanding these tools is key to efficient mod creation and management.** 🏭🛠️
+**The Colony Mod CLI provides powerful tools for mod development. Understanding
+these tools is key to efficient mod creation and management.** 🏭🛠️

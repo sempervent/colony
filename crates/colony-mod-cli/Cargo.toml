@@ -2,6 +2,7 @@
 name = "colony-mod-cli"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 
 [[bin]]
 name = "colony-mod"
@@ -15,3 +16,11 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 toml = "0.8"
 walkdir = "2.3"
+
+[dev-dependencies]
+tempfile = "3"
+
+[features]
+desktop = []
+can_real = []
+modbus_real = []

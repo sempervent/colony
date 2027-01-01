@@ -1,5 +1,4 @@
-use super::{IoPacket, ParsedOp, IoParser};
-use bytes::Bytes;
+use super::{IoPacket, IoParser, ParsedOp};
 use tokio::sync::mpsc;
 
 pub struct HttpParser;
@@ -10,9 +9,19 @@ impl HttpParser {
     }
 }
 
+impl Default for HttpParser {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
 #[async_trait::async_trait]
 impl IoParser for HttpParser {
-    async fn start(self: Box<Self>, mut rx: mpsc::Receiver<IoPacket>, tx_ops: mpsc::Sender<ParsedOp>) {
+    async fn start(
+        self: Box<Self>,
+        mut rx: mpsc::Receiver<IoPacket>,
+        tx_ops: mpsc::Sender<ParsedOp>,
+    ) {
         while let Some(packet) = rx.recv().await {
             match packet {
                 IoPacket::HttpReq { body, .. } => {

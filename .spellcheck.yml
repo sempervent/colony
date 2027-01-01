@@ -1,0 +1,16 @@
+matrix:
+  - name: markdown
+    sources:
+      - docs/**/*.md
+      - "*.md"
+    aspell:
+      lang: en
+      d: en_US
+    dictionary:
+      wordlists:
+        - spellcheck-words.txt
+      output: .pyspelling-en.dict
+    pipeline:
+      - pyspelling.filters.markdown:
+      - pyspelling.filters.html:
+      - pyspelling.filters.url:

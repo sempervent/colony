@@ -29,7 +29,7 @@ pub struct Worker {
     pub corruption: f32,
     pub state: WorkerState,
     pub retry: RetryPolicy,
-    pub sticky_faults: u32,          // count
+    pub sticky_faults: u32, // count
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
@@ -43,15 +43,15 @@ pub enum WorkerState {
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 pub enum FaultKind {
-    Transient,       // retry/backoff helps
-    DataSkew,        // output drift; requires re-run
-    StickyConfig,    // worker enters Recovering; needs reimage/maintenance
-    QueueDrop,       // packet/job dropped; deadline likely missed
-    Thermal,         // thermal-related fault
-    Power,           // power-related fault
-    Corruption,      // corruption-related fault
-    Network,         // network-related fault
-    Hardware,        // hardware-related fault
+    Transient,    // retry/backoff helps
+    DataSkew,     // output drift; requires re-run
+    StickyConfig, // worker enters Recovering; needs reimage/maintenance
+    QueueDrop,    // packet/job dropped; deadline likely missed
+    Thermal,      // thermal-related fault
+    Power,        // power-related fault
+    Corruption,   // corruption-related fault
+    Network,      // network-related fault
+    Hardware,     // hardware-related fault
 }
 
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
@@ -76,13 +76,13 @@ pub struct Workyard {
     pub heat: f32,
     pub heat_cap: f32,
     pub power_draw_kw: f32,
-    pub bandwidth_share: f32,   // proportion of global bandwidth when saturated
+    pub bandwidth_share: f32, // proportion of global bandwidth when saturated
     pub isolation_domain: u32,
 }
 
 #[derive(Component, Default)]
-pub struct YardWorkload { 
-    pub units_this_tick: f32 
+pub struct YardWorkload {
+    pub units_this_tick: f32,
 } // set by dispatcher/segments
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -107,7 +107,7 @@ pub struct Pipeline {
     pub mutation_tag: Option<String>,
 }
 
-#[derive(Clone, Debug, Serialize, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub enum Op {
     UdpDemux,
     Decode,
@@ -176,16 +176,15 @@ impl Op {
     pub fn bandwidth_gbps(&self, payload_sz: usize) -> f32 {
         // Convert bytes to gigabits per tick (assuming 16ms tick)
         let bytes_per_tick = payload_sz as f32;
-        let gbits_per_tick = (bytes_per_tick * 8.0) / 1_000_000_000.0;
-        gbits_per_tick
+        (bytes_per_tick * 8.0) / 1_000_000_000.0
     }
 
     pub fn vram_needed_mb(&self, payload_sz: usize) -> f32 {
         match self {
             Op::Yolo => (payload_sz as f32 / 1_000_000.0) * 3.0 + 150.0, // rough: activations+weights
-            Op::Fft => (payload_sz as f32 / 1_000_000.0) * 1.0 + 30.0, // FFT uses GPU memory
+            Op::Fft => (payload_sz as f32 / 1_000_000.0) * 1.0 + 30.0,   // FFT uses GPU memory
             Op::GpuPreprocess => (payload_sz as f32 / 1_000_000.0) * 0.8 + 20.0, // GPU preprocessing
-            Op::GpuExport => (payload_sz as f32 / 1_000_000.0) * 0.3 + 5.0, // GPU export
+            Op::GpuExport => (payload_sz as f32 / 1_000_000.0) * 0.3 + 5.0,      // GPU export
             Op::DynamicWasm { .. } => (payload_sz as f32 / 1_000_000.0) * 0.5 + 10.0, // Default VRAM for WASM ops
             Op::DynamicLua { .. } => 0.0, // Lua ops don't use VRAM
             _ => 0.0,
@@ -199,4 +198,3 @@ pub enum QoS {
     Latency,
     Balanced,
 }
-

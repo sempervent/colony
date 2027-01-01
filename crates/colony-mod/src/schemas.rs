@@ -1,5 +1,5 @@
+use colony_core::Op;
 use serde::{Deserialize, Serialize};
-use colony_core::{Op, QoS};
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct ModContent {
@@ -19,7 +19,8 @@ pub struct PipelineDef {
 
 impl PipelineDef {
     pub fn to_pipeline(&self) -> Result<colony_core::Pipeline, String> {
-        let ops: Result<Vec<Op>, _> = self.ops
+        let ops: Result<Vec<Op>, _> = self
+            .ops
             .iter()
             .map(|op_str| match op_str.as_str() {
                 "Decode" => Ok(Op::Decode),
@@ -38,12 +39,10 @@ impl PipelineDef {
 
         let ops = ops?;
 
-        let qos = match self.qos.as_str() {
-            "Throughput" => QoS::Throughput,
-            "Latency" => QoS::Latency,
-            "Balanced" => QoS::Balanced,
+        match self.qos.as_str() {
+            "Throughput" | "Latency" | "Balanced" => {}
             _ => return Err(format!("Unknown QoS: {}", self.qos)),
-        };
+        }
 
         Ok(colony_core::Pipeline {
             ops,

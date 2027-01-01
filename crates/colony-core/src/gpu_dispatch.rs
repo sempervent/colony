@@ -1,7 +1,11 @@
-use bevy::prelude::*;
-use super::{GpuFarm, GpuBatchBuffer, GpuBatchItem, calculate_batch_timing, Worker, WorkerState, Workyard, YardWorkload, Op, thermal_throttle, bandwidth_latency_multiplier, IoRolling, CorruptionField, WorkerReport};
 use super::faults::{fault_inject_on_completion, handle_fault};
 use super::queue::starvation;
+use super::{
+    bandwidth_latency_multiplier, calculate_batch_timing, thermal_throttle, CorruptionField,
+    GpuBatchBuffer, GpuBatchItem, GpuFarm, IoRolling, Op, Worker, WorkerReport, WorkerState,
+    Workyard, YardWorkload,
+};
+use bevy::prelude::*;
 // Duration import removed - not used in this file
 
 #[derive(Resource, Default)]
@@ -17,30 +21,45 @@ impl GpuBatchQueues {
     }
 
     pub fn get_or_create_buffer(&mut self, pipeline_id: &str) -> &mut GpuBatchBuffer {
-        self.buffers.entry(pipeline_id.to_string()).or_insert_with(GpuBatchBuffer::new)
+        self.buffers.entry(pipeline_id.to_string()).or_default()
     }
 }
 
-pub fn gpu_dispatch_system(
-    mut yards: Query<(Entity, &mut Workyard, &mut YardWorkload, &mut GpuFarm)>,
-    mut workers: Query<(Entity, &mut Worker)>,
-    mut jobq: ResMut<super::queue::JobQueue>,
-    mut batch_queues: ResMut<GpuBatchQueues>,
-    colony: Res<super::Colony>,
-    dispatch_scale: Res<super::DispatchScale>,
-    mut io_rolling: ResMut<IoRolling>,
-    corruption_field: Res<CorruptionField>,
-    clock: Res<super::SimClock>,
-    mut report_writer: EventWriter<WorkerReport>,
-) {
-    for (yard_e, mut yard, mut workload, mut gpu_farm) in yards.iter_mut() {
+#[derive(bevy::ecs::system::SystemParam)]
+pub struct GpuDispatchParams<'w, 's> {
+    yards: Query<
+        'w,
+        's,
+        (
+            Entity,
+            &'static mut Workyard,
+            &'static mut YardWorkload,
+            &'static mut GpuFarm,
+        ),
+    >,
+    workers: Query<'w, 's, (Entity, &'static mut Worker)>,
+    jobq: ResMut<'w, super::queue::JobQueue>,
+    batch_queues: ResMut<'w, GpuBatchQueues>,
+    colony: Res<'w, super::Colony>,
+    dispatch_scale: Res<'w, super::DispatchScale>,
+    io_rolling: ResMut<'w, IoRolling>,
+    corruption_field: Res<'w, CorruptionField>,
+    clock: Res<'w, super::SimClock>,
+    report_writer: EventWriter<'w, WorkerReport>,
+}
+
+pub fn gpu_dispatch_system(mut params: GpuDispatchParams) {
+    for (_yard_e, yard, mut workload, mut gpu_farm) in params.yards.iter_mut() {
         if yard.kind != super::WorkyardKind::GpuFarm {
             continue;
         }
 
-        let available_workers: Vec<Entity> = workers
+        let available_workers: Vec<Entity> = params
+            .workers
             .iter()
-            .filter(|(_, worker)| worker.state == WorkerState::Idle && worker.class == super::WorkClass::Gpu)
+            .filter(|(_, worker)| {
+                worker.state == WorkerState::Idle && worker.class == super::WorkClass::Gpu
+            })
             .map(|(entity, _)| entity)
             .collect();
 
@@ -49,33 +68,38 @@ pub fn gpu_dispatch_system(
         }
 
         // Get GPU jobs from the queue
-        let jobs = jobq.peek_gpu();
+        let jobs = params.jobq.peek_gpu();
         if jobs.is_empty() {
             continue;
         }
 
         // Collect job IDs to remove after processing
         let mut completed_job_ids = Vec::new();
-        
+
         // Process jobs for batching
         for enqueued_job in jobs.iter() {
             let job = &enqueued_job.job;
-            
+
             // Check if this job has GPU operations
-            let has_gpu_ops = job.pipeline.ops.iter().any(|op| {
-                matches!(op, Op::GpuPreprocess | Op::Yolo | Op::GpuExport)
-            });
+            let has_gpu_ops = job
+                .pipeline
+                .ops
+                .iter()
+                .any(|op| matches!(op, Op::GpuPreprocess | Op::Yolo | Op::GpuExport));
 
             if !has_gpu_ops {
                 continue;
             }
 
             // Find the first GPU operation
-            if let Some(gpu_op) = job.pipeline.ops.iter().find(|op| {
-                matches!(op, Op::GpuPreprocess | Op::Yolo | Op::GpuExport)
-            }) {
+            if let Some(gpu_op) = job
+                .pipeline
+                .ops
+                .iter()
+                .find(|op| matches!(op, Op::GpuPreprocess | Op::Yolo | Op::GpuExport))
+            {
                 let pipeline_id = format!("gpu_pipeline_{}", job.id);
-                let buffer = batch_queues.get_or_create_buffer(&pipeline_id);
+                let buffer = params.batch_queues.get_or_create_buffer(&pipeline_id);
 
                 // Check VRAM constraints
                 let item_vram = gpu_op.vram_needed_mb(job.payload_sz);
@@ -88,7 +112,7 @@ pub fn gpu_dispatch_system(
                 }
 
                 // Add to batch buffer
-                let now_tick = clock.now.timestamp_millis() as u64 / 16;
+                let now_tick = params.clock.now.timestamp_millis() as u64 / 16;
                 buffer.add_item(GpuBatchItem {
                     job_id: job.id,
                     op: gpu_op.clone(),
@@ -98,44 +122,58 @@ pub fn gpu_dispatch_system(
 
                 // Check if we should flush the batch
                 if buffer.should_flush(&gpu_farm.per_gpu, now_tick) {
-                    process_gpu_batch(
-                        &mut gpu_farm,
-                        &mut workers,
-                        &mut workload,
-                        buffer,
-                        &colony,
-                        &dispatch_scale,
-                        &mut io_rolling,
-                        &corruption_field,
-                        &clock,
-                        &mut report_writer,
-                    );
+                    process_gpu_batch(GpuBatchCtx {
+                        gpu_farm: &mut gpu_farm,
+                        workers: &mut params.workers,
+                        workload: &mut workload,
+                        batch: buffer,
+                        colony: &params.colony,
+                        dispatch_scale: &params.dispatch_scale,
+                        io_rolling: &mut params.io_rolling,
+                        corruption_field: &params.corruption_field,
+                        clock: &params.clock,
+                        report_writer: &mut params.report_writer,
+                    });
 
                     // Mark job for removal
                     completed_job_ids.push(job.id);
                 }
             }
         }
-        
+
         // Remove completed jobs from the queue
         for job_id in completed_job_ids {
-            jobq.gpu.retain(|ej| ej.job.id != job_id);
+            params.jobq.gpu.retain(|ej| ej.job.id != job_id);
         }
     }
 }
 
-fn process_gpu_batch(
-    gpu_farm: &mut GpuFarm,
-    workers: &mut Query<(Entity, &mut Worker)>,
-    workload: &mut YardWorkload,
-    batch: &mut GpuBatchBuffer,
-    colony: &super::Colony,
-    dispatch_scale: &super::DispatchScale,
-    io_rolling: &mut IoRolling,
-    corruption_field: &CorruptionField,
-    clock: &super::SimClock,
-    report_writer: &mut EventWriter<WorkerReport>,
-) {
+struct GpuBatchCtx<'a, 'w, 's> {
+    gpu_farm: &'a mut GpuFarm,
+    workers: &'a mut Query<'w, 's, (Entity, &'static mut Worker)>,
+    workload: &'a mut YardWorkload,
+    batch: &'a mut GpuBatchBuffer,
+    colony: &'a super::Colony,
+    dispatch_scale: &'a super::DispatchScale,
+    io_rolling: &'a mut IoRolling,
+    corruption_field: &'a CorruptionField,
+    clock: &'a super::SimClock,
+    report_writer: &'a mut EventWriter<'w, WorkerReport>,
+}
+
+fn process_gpu_batch(ctx: GpuBatchCtx<'_, '_, '_>) {
+    let GpuBatchCtx {
+        gpu_farm,
+        workers,
+        workload,
+        batch,
+        colony,
+        dispatch_scale,
+        io_rolling,
+        corruption_field,
+        clock,
+        report_writer,
+    } = ctx;
     if batch.items.is_empty() {
         return;
     }
@@ -143,7 +181,9 @@ fn process_gpu_batch(
     // Find an available GPU worker
     let worker_entity = workers
         .iter()
-        .find(|(_, worker)| worker.state == WorkerState::Idle && worker.class == super::WorkClass::Gpu)
+        .find(|(_, worker)| {
+            worker.state == WorkerState::Idle && worker.class == super::WorkClass::Gpu
+        })
         .map(|(entity, _)| entity);
 
     if let Some(worker_entity) = worker_entity {
@@ -152,14 +192,15 @@ fn process_gpu_batch(
 
         // Calculate batch timing
         let is_first_batch = gpu_farm.meters.batches_inflight == 0;
-        let exec_ms = calculate_batch_timing(batch, &gpu_farm.per_gpu, &gpu_farm.flags, is_first_batch);
+        let exec_ms =
+            calculate_batch_timing(batch, &gpu_farm.per_gpu, &gpu_farm.flags, is_first_batch);
 
         // Apply thermal throttling
         let throttle = thermal_throttle(
-            gpu_farm.meters.util * 100.0, // Convert util to heat-like value
+            gpu_farm.meters.util * 100.0,    // Convert util to heat-like value
             gpu_farm.per_gpu.vram_gb * 10.0, // Convert VRAM to heat cap-like value
             colony.tunables.thermal_throttle_knee,
-            colony.tunables.thermal_min_throttle
+            colony.tunables.thermal_min_throttle,
         );
 
         // Apply power scaling
@@ -168,7 +209,7 @@ fn process_gpu_batch(
         // Apply bandwidth latency multiplier
         let bw_mult = bandwidth_latency_multiplier(
             colony.meters.bandwidth_util,
-            colony.tunables.bandwidth_tail_exp
+            colony.tunables.bandwidth_tail_exp,
         );
 
         // Calculate final execution time with throttling
@@ -195,7 +236,7 @@ fn process_gpu_batch(
 
         // Check for fault injection (batch-level)
         let fault = fault_inject_on_completion(
-            &*worker,
+            &worker,
             &super::Workyard {
                 kind: super::WorkyardKind::GpuFarm,
                 slots: 2,
@@ -205,13 +246,11 @@ fn process_gpu_batch(
                 bandwidth_share: 0.4,
                 isolation_domain: 1,
             },
-            &batch.items[0].op,
             corruption_field.global,
             colony.meters.bandwidth_util,
             queue_starvation,
             &colony.corruption_tun,
-            colony.seed,
-            now_tick,
+            (colony.seed, now_tick),
         );
 
         if let Some(fault_kind) = fault {
@@ -227,7 +266,9 @@ fn process_gpu_batch(
         } else {
             // Normal batch completion
             for item in &batch.items {
-                report_writer.send(WorkerReport::Completed { job_id: item.job_id });
+                report_writer.write(WorkerReport::Completed {
+                    job_id: item.job_id,
+                });
             }
         }
 
@@ -235,10 +276,11 @@ fn process_gpu_batch(
         gpu_farm.meters.util = (final_exec_ms / 16.0).min(1.0); // 16ms tick window
         gpu_farm.meters.vram_used_gb = batch.total_vram_mb() / 1024.0;
         gpu_farm.meters.batches_inflight += 1;
-        
+
         // Update batch latency EWMA
         let alpha = 0.1; // EWMA smoothing factor
-        gpu_farm.meters.batch_latency_ms = alpha * final_exec_ms + (1.0 - alpha) * gpu_farm.meters.batch_latency_ms;
+        gpu_farm.meters.batch_latency_ms =
+            alpha * final_exec_ms + (1.0 - alpha) * gpu_farm.meters.batch_latency_ms;
 
         worker.state = WorkerState::Idle;
     }
@@ -250,7 +292,6 @@ fn process_gpu_batch(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use super::super::{WorkyardKind, WorkClass};
 
     #[test]
     fn test_gpu_batch_queues() {

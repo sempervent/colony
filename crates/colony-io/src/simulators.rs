@@ -1,6 +1,6 @@
 use crate::{IoPacket, IoSimulatorConfig};
-use tokio::sync::mpsc;
 use bytes::Bytes;
+use tokio::sync::mpsc;
 
 pub struct UdpSimulator {
     config: IoSimulatorConfig,
@@ -11,14 +11,17 @@ impl UdpSimulator {
         Self { config }
     }
 
-    pub async fn run(&self, tx: mpsc::Sender<IoPacket>) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    pub async fn run(
+        &self,
+        tx: mpsc::Sender<IoPacket>,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         let mut interval = tokio::time::interval(tokio::time::Duration::from_millis(
             (1000.0 / self.config.rate_hz) as u64,
         ));
 
         loop {
             interval.tick().await;
-            
+
             // Simulate packet loss
             if rand::random::<f32>() < self.config.loss {
                 continue;
@@ -63,27 +66,29 @@ impl TcpSimulator {
         Self { config }
     }
 
-    pub async fn run(&self, tx: mpsc::Sender<IoPacket>) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
+    pub async fn run(
+        &self,
+        tx: mpsc::Sender<IoPacket>,
+    ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
         let mut interval = tokio::time::interval(tokio::time::Duration::from_millis(
             (1000.0 / self.config.rate_hz) as u64,
         ));
 
         loop {
             interval.tick().await;
-            
+
             // Simulate packet loss
             if rand::random::<f32>() < self.config.loss {
                 continue;
             }
 
             // Create simulated HTTP request
-            let http_request = format!(
-                "GET /api/metrics HTTP/1.1\r\n\
+            let http_request = "GET /api/metrics HTTP/1.1\r\n\
                 Host: localhost:8080\r\n\
                 User-Agent: Colony-Simulator/1.0\r\n\
                 Accept: application/json\r\n\
                 \r\n"
-            );
+                .to_string();
 
             let packet = IoPacket::HttpReq {
                 ts_ns: chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0) as u64,

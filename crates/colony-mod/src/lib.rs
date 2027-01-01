@@ -1,7 +1,6 @@
 pub mod loader;
 pub mod schemas;
 
-pub use loader::*;
 pub use schemas::*;
 
 use std::path::Path;
@@ -30,9 +29,12 @@ impl ModLoader {
 
     pub fn load_mod(&self, mod_name: &str) -> Result<ModContent, ModError> {
         let mod_path = self.mods_path.join(mod_name);
-        
+
         if !mod_path.exists() {
-            return Err(ModError::InvalidStructure(format!("Mod '{}' not found", mod_name)));
+            return Err(ModError::InvalidStructure(format!(
+                "Mod '{}' not found",
+                mod_name
+            )));
         }
 
         let mut content = ModContent::default();
@@ -63,7 +65,7 @@ impl ModLoader {
 
     pub fn list_mods(&self) -> Result<Vec<String>, ModError> {
         let mut mods = Vec::new();
-        
+
         if !self.mods_path.exists() {
             return Ok(mods);
         }

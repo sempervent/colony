@@ -1,8 +1,8 @@
-use clap::{Parser, Subcommand};
-use colony_modsdk::{ModManifest, Entrypoints, Capabilities};
-use std::path::{Path, PathBuf};
-use std::fs;
 use anyhow::Result;
+use clap::{Parser, Subcommand};
+use colony_modsdk::{Capabilities, Entrypoints, ModManifest};
+use std::fs;
+use std::path::{Path, PathBuf};
 
 #[derive(Parser)]
 #[command(name = "colony-mod")]
@@ -75,19 +75,19 @@ fn main() -> Result<()> {
 }
 
 fn create_new_mod(mod_id: &str, output_dir: &Path) -> Result<()> {
-    let mod_name = mod_id.split('.').last().unwrap_or("MyMod");
+    let mod_name = mod_id.split('.').next_back().unwrap_or("MyMod");
     let mod_dir = output_dir.join(mod_id);
-    
+
     // Create mod directory
     fs::create_dir_all(&mod_dir)?;
-    
+
     // Create mod.toml
     let manifest = ModManifest {
         id: mod_id.to_string(),
         name: mod_name.to_string(),
         version: "0.1.0".to_string(),
         authors: vec!["Your Name".to_string()],
-        description: Some(format!("A new mod for Colony Simulator")),
+        description: Some("A new mod for Colony Simulator".to_string()),
         entrypoints: Entrypoints {
             wasm_ops: vec!["Op_Example".to_string()],
             lua_events: vec!["on_tick.lua".to_string()],
@@ -108,14 +108,14 @@ fn create_new_mod(mod_id: &str, output_dir: &Path) -> Result<()> {
         signature: None,
         requires: None,
     };
-    
+
     let manifest_toml = toml::to_string_pretty(&manifest)?;
     fs::write(mod_dir.join("mod.toml"), manifest_toml)?;
-    
+
     // Create directories
     fs::create_dir_all(mod_dir.join("ops"))?;
     fs::create_dir_all(mod_dir.join("scripts"))?;
-    
+
     // Create example WASM operation
     let wasm_example = r#"// Example WASM operation
 // Compile with: wasm-pack build --target web --out-dir ops
@@ -146,9 +146,9 @@ extern "C" fn colony_op_end(ctx: *mut OpCtx) -> i32 {
     // Clean up your operation here
     0 // Success
 }"#;
-    
+
     fs::write(mod_dir.join("ops").join("example_op.rs"), wasm_example)?;
-    
+
     // Create example Lua script
     let lua_example = r#"-- Example Lua event script
 function on_tick()
@@ -169,9 +169,9 @@ end
 function on_fault(fault_type, severity)
     colony.log("warn", "Fault detected: " .. fault_type .. " (severity: " .. severity .. ")")
 end"#;
-    
+
     fs::write(mod_dir.join("scripts").join("on_tick.lua"), lua_example)?;
-    
+
     // Create example pipelines.toml
     let pipelines_example = r#"# Example pipeline definitions
 [[pipeline]]
@@ -180,9 +180,9 @@ name = "Example Pipeline"
 ops = ["UdpDemux", "Op_Example", "Export"]
 description = "An example pipeline using a custom WASM operation"
 "#;
-    
+
     fs::write(mod_dir.join("pipelines.toml"), pipelines_example)?;
-    
+
     // Create example events.toml
     let events_example = r#"# Example Black Swan event definitions
 [[black_swan]]
@@ -197,9 +197,9 @@ effects = [
 cooldown_ms = 600000
 weight = 1.0
 "#;
-    
+
     fs::write(mod_dir.join("events.toml"), events_example)?;
-    
+
     // Create example tech.toml
     let tech_example = r#"# Example tech tree definitions
 [[tech]]
@@ -219,9 +219,9 @@ time_ms = 60000
 parts = 1
 effects = ["clear:DebtPowerMult"]
 "#;
-    
+
     fs::write(mod_dir.join("tech.toml"), tech_example)?;
-    
+
     // Create example scenarios.toml
     let scenarios_example = r#"# Example scenario definitions
 [[scenario]]
@@ -252,11 +252,12 @@ max_sticky_workers = 3
 black_swan_chain_len = 3
 time_limit_days = null
 "#;
-    
+
     fs::write(mod_dir.join("scenarios.toml"), scenarios_example)?;
-    
+
     // Create README
-    let readme = format!(r#"# {mod_name}
+    let readme = format!(
+        r#"# {mod_name}
 
 A mod for Colony Simulator.
 
@@ -303,13 +304,15 @@ This mod requests the following capabilities:
 - `events.toml`: Black Swan event definitions
 - `tech.toml`: Technology tree definitions
 - `scenarios.toml`: Scenario definitions
-"#, 
+"#,
         mod_name = mod_name,
-        description = manifest.description.unwrap_or_else(|| "A new mod for Colony Simulator".to_string())
+        description = manifest
+            .description
+            .unwrap_or_else(|| "A new mod for Colony Simulator".to_string())
     );
-    
+
     fs::write(mod_dir.join("README.md"), readme)?;
-    
+
     println!("Created new mod: {}", mod_id);
     println!("Directory: {:?}", mod_dir);
     println!();
@@ -319,25 +322,25 @@ This mod requests the following capabilities:
     println!("3. Write Lua scripts in scripts/");
     println!("4. Define custom content in *.toml files");
     println!("5. Test with: colony-mod validate {:?}", mod_dir);
-    
+
     Ok(())
 }
 
 fn validate_mod(mod_path: &Path) -> Result<()> {
     println!("Validating mod at: {:?}", mod_path);
-    
+
     // Check if mod.toml exists
     let manifest_path = mod_path.join("mod.toml");
     if !manifest_path.exists() {
         return Err(anyhow::anyhow!("mod.toml not found"));
     }
-    
+
     // Parse and validate manifest
     let manifest_content = fs::read_to_string(&manifest_path)?;
     let manifest: ModManifest = toml::from_str(&manifest_content)?;
-    
+
     let validation = manifest.validate();
-    
+
     if validation.valid {
         println!("✓ Mod validation passed");
     } else {
@@ -346,17 +349,17 @@ fn validate_mod(mod_path: &Path) -> Result<()> {
             println!("  - {}", error);
         }
     }
-    
+
     if !validation.warnings.is_empty() {
         println!("Warnings:");
         for warning in &validation.warnings {
             println!("  - {}", warning);
         }
     }
-    
+
     // Check entrypoints
     println!("\nEntrypoints:");
-    
+
     // Check WASM ops
     for op_name in &manifest.entrypoints.wasm_ops {
         let op_path = mod_path.join("ops").join(format!("{}.wasm", op_name));
@@ -366,7 +369,7 @@ fn validate_mod(mod_path: &Path) -> Result<()> {
             println!("  ✗ WASM op not found: {}", op_name);
         }
     }
-    
+
     // Check Lua scripts
     for script_name in &manifest.entrypoints.lua_events {
         let script_path = mod_path.join("scripts").join(script_name);
@@ -376,7 +379,7 @@ fn validate_mod(mod_path: &Path) -> Result<()> {
             println!("  ✗ Lua script not found: {}", script_name);
         }
     }
-    
+
     // Check content files
     if let Some(ref pipelines) = manifest.entrypoints.pipelines {
         let path = mod_path.join(pipelines);
@@ -386,7 +389,7 @@ fn validate_mod(mod_path: &Path) -> Result<()> {
             println!("  ✗ Pipelines not found: {}", pipelines);
         }
     }
-    
+
     if let Some(ref events) = manifest.entrypoints.blackswans {
         let path = mod_path.join(events);
         if path.exists() {
@@ -395,7 +398,7 @@ fn validate_mod(mod_path: &Path) -> Result<()> {
             println!("  ✗ Black Swan events not found: {}", events);
         }
     }
-    
+
     if let Some(ref tech) = manifest.entrypoints.tech {
         let path = mod_path.join(tech);
         if path.exists() {
@@ -404,7 +407,7 @@ fn validate_mod(mod_path: &Path) -> Result<()> {
             println!("  ✗ Tech tree not found: {}", tech);
         }
     }
-    
+
     if let Some(ref scenarios) = manifest.entrypoints.scenarios {
         let path = mod_path.join(scenarios);
         if path.exists() {
@@ -413,7 +416,7 @@ fn validate_mod(mod_path: &Path) -> Result<()> {
             println!("  ✗ Scenarios not found: {}", scenarios);
         }
     }
-    
+
     // Check capabilities
     println!("\nCapabilities:");
     println!("  sim_time: {}", manifest.capabilities.sim_time);
@@ -421,38 +424,44 @@ fn validate_mod(mod_path: &Path) -> Result<()> {
     println!("  metrics_read: {}", manifest.capabilities.metrics_read);
     println!("  enqueue_job: {}", manifest.capabilities.enqueue_job);
     println!("  log_debug: {}", manifest.capabilities.log_debug);
-    println!("  modify_tunables: {}", manifest.capabilities.modify_tunables);
+    println!(
+        "  modify_tunables: {}",
+        manifest.capabilities.modify_tunables
+    );
     println!("  trigger_events: {}", manifest.capabilities.trigger_events);
-    
+
     // Resource estimates
     println!("\nResource Estimates:");
     println!("  Fuel: {} units", validation.fuel_estimate);
-    println!("  Memory: {} MB", validation.memory_estimate / (1024 * 1024));
-    
+    println!(
+        "  Memory: {} MB",
+        validation.memory_estimate / (1024 * 1024)
+    );
+
     Ok(())
 }
 
 fn sign_mod(mod_path: &Path, key_path: &Path) -> Result<()> {
     println!("Signing mod at: {:?}", mod_path);
     println!("Using key: {:?}", key_path);
-    
+
     // In a real implementation, this would:
     // 1. Read the private key
     // 2. Calculate hash of mod files
     // 3. Sign the hash
     // 4. Update mod.toml with signature
-    
+
     println!("✓ Mod signed successfully");
     println!("Signature: mock_signature_here");
-    
+
     Ok(())
 }
 
 fn generate_docs(output_dir: &Path) -> Result<()> {
     println!("Generating documentation at: {:?}", output_dir);
-    
+
     fs::create_dir_all(output_dir)?;
-    
+
     // Generate WASM ABI docs
     let wasm_docs = r#"# WASM ABI Documentation
 
@@ -551,9 +560,9 @@ WASM operations run in a sandboxed environment with no access to:
 
 All operations must be deterministic. Use only the provided RNG and simulation time.
 "#;
-    
+
     fs::write(output_dir.join("wasm_abi.md"), wasm_docs)?;
-    
+
     // Generate Lua API docs
     let lua_docs = r#"# Lua API Documentation
 
@@ -688,9 +697,9 @@ function on_tick()
 end
 ```
 "#;
-    
+
     fs::write(output_dir.join("lua_api.md"), lua_docs)?;
-    
+
     // Generate main docs
     let main_docs = r#"# Colony Simulator Modding Documentation
 
@@ -741,31 +750,31 @@ All mod code runs in sandboxed environments with strict resource limits and no a
 
 Check the `examples/` directory for sample mods and tutorials.
 "#;
-    
+
     fs::write(output_dir.join("README.md"), main_docs)?;
-    
+
     println!("✓ Documentation generated");
     println!("  - README.md");
     println!("  - wasm_abi.md");
     println!("  - lua_api.md");
-    
+
     Ok(())
 }
 
 fn list_mods(mods_dir: &Path) -> Result<()> {
     println!("Installed mods in: {:?}", mods_dir);
-    
+
     if !mods_dir.exists() {
         println!("Mods directory does not exist");
         return Ok(());
     }
-    
+
     let mut mods = Vec::new();
-    
+
     for entry in fs::read_dir(mods_dir)? {
         let entry = entry?;
         let path = entry.path();
-        
+
         if path.is_dir() {
             let manifest_path = path.join("mod.toml");
             if manifest_path.exists() {
@@ -777,12 +786,12 @@ fn list_mods(mods_dir: &Path) -> Result<()> {
             }
         }
     }
-    
+
     if mods.is_empty() {
         println!("No mods found");
         return Ok(());
     }
-    
+
     for (path, manifest) in mods {
         println!("\n{}", manifest.name);
         println!("  ID: {}", manifest.id);
@@ -792,24 +801,24 @@ fn list_mods(mods_dir: &Path) -> Result<()> {
             println!("  Description: {}", desc);
         }
         println!("  Path: {:?}", path);
-        
+
         // Check if mod is properly structured
         let mut issues = Vec::new();
-        
+
         for op_name in &manifest.entrypoints.wasm_ops {
             let op_path = path.join("ops").join(format!("{}.wasm", op_name));
             if !op_path.exists() {
                 issues.push(format!("Missing WASM op: {}", op_name));
             }
         }
-        
+
         for script_name in &manifest.entrypoints.lua_events {
             let script_path = path.join("scripts").join(script_name);
             if !script_path.exists() {
                 issues.push(format!("Missing Lua script: {}", script_name));
             }
         }
-        
+
         if !issues.is_empty() {
             println!("  Issues:");
             for issue in issues {
@@ -819,7 +828,7 @@ fn list_mods(mods_dir: &Path) -> Result<()> {
             println!("  Status: ✓ Valid");
         }
     }
-    
+
     Ok(())
 }
 
@@ -833,7 +842,7 @@ mod tests {
         let temp_dir = TempDir::new().unwrap();
         let result = create_new_mod("com.test.mymod", temp_dir.path());
         assert!(result.is_ok());
-        
+
         let mod_dir = temp_dir.path().join("com.test.mymod");
         assert!(mod_dir.exists());
         assert!(mod_dir.join("mod.toml").exists());
@@ -844,10 +853,10 @@ mod tests {
     #[test]
     fn test_validate_mod() {
         let temp_dir = TempDir::new().unwrap();
-        
+
         // Create a valid mod
         create_new_mod("com.test.mymod", temp_dir.path()).unwrap();
-        
+
         let mod_dir = temp_dir.path().join("com.test.mymod");
         let result = validate_mod(&mod_dir);
         assert!(result.is_ok());
@@ -858,7 +867,7 @@ mod tests {
         let temp_dir = TempDir::new().unwrap();
         let result = generate_docs(temp_dir.path());
         assert!(result.is_ok());
-        
+
         assert!(temp_dir.path().join("README.md").exists());
         assert!(temp_dir.path().join("wasm_abi.md").exists());
         assert!(temp_dir.path().join("lua_api.md").exists());

@@ -1,8 +1,8 @@
+use anyhow::Result;
 use bevy::prelude::*;
-use wasmtime::*;
 use colony_modsdk::WasmOpSpec;
 use std::collections::HashMap;
-use anyhow::Result;
+use wasmtime::*;
 
 #[derive(Resource)]
 pub struct WasmHost {
@@ -41,7 +41,7 @@ impl WasmHost {
             mod_id: String::new(),
         };
         let store = Store::new(&engine, context);
-        
+
         Self {
             engine,
             store,
@@ -60,20 +60,27 @@ impl WasmHost {
         Ok(())
     }
 
-    pub fn execute_op(&mut self, mod_id: &str, op_spec: &WasmOpSpec, input: &[u8]) -> Result<Vec<u8>> {
-        let module = self.modules.get(mod_id)
+    pub fn execute_op(
+        &mut self,
+        mod_id: &str,
+        op_spec: &WasmOpSpec,
+        input: &[u8],
+    ) -> Result<Vec<u8>> {
+        let module = self
+            .modules
+            .get(mod_id)
             .ok_or_else(|| anyhow::anyhow!("Module not found: {}", mod_id))?;
-        
+
         // Set fuel limit (TODO: Implement fuel system)
         // self.store.add_fuel(self.execution_env.fuel_limit)?;
-        
+
         // Create instance and execute
         let instance = Instance::new(&mut self.store, module, &[])?;
         let func = instance.get_typed_func::<i32, i32>(&mut self.store, &op_spec.name)?;
-        
+
         // Execute the function (simplified)
         let result = func.call(&mut self.store, input.len() as i32)?;
-        
+
         // Return dummy output for now
         Ok(vec![result as u8])
     }
@@ -83,10 +90,7 @@ impl WasmHost {
     }
 }
 
-pub fn update_wasm_host_system(
-    mut wasm_host: ResMut<WasmHost>,
-    time: Res<Time>,
-) {
+pub fn update_wasm_host_system(_wasm_host: ResMut<WasmHost>, _time: Res<Time>) {
     // Update WASM host state
     // This would handle fuel consumption, memory management, etc.
 }

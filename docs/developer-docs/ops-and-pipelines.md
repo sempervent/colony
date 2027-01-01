@@ -1,15 +1,20 @@
 # Developer Docs: Operations & Pipelines
 
 !!! warning "Documentation status"
-    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
 
-Operations (Ops) and Pipelines are the fundamental building blocks of work in the Colony Simulator. This document explains how they work, how to create new ones, and how they integrate with the simulation.
+Operations (Ops) and Pipelines are the fundamental building blocks of work in
+the Colony Simulator. This document explains how they work, how to create new
+ones, and how they integrate with the simulation.
 
 ## Overview
 
 ### Operations (Ops)
 
-An **Operation** is a single unit of work that can be performed by a worker. Each operation has:
+An **Operation** is a single unit of work that can be performed by a worker.
+Each operation has:
 
 - **Resource Requirements**: CPU, GPU, I/O, and time costs
 - **Input/Output**: Data that flows through the operation
@@ -18,7 +23,8 @@ An **Operation** is a single unit of work that can be performed by a worker. Eac
 
 ### Pipelines
 
-A **Pipeline** is a sequence of operations that must be executed in order. Pipelines represent complete workflows or job types in the simulation.
+A **Pipeline** is a sequence of operations that must be executed in order.
+Pipelines represent complete workflows or job types in the simulation.
 
 ## Core Concepts
 
@@ -42,6 +48,7 @@ pub struct OpResourceCost {
 The simulation supports several built-in operation types:
 
 #### CPU Operations
+
 - **Decode**: Decode encoded data
 - **Encrypt**: Encrypt data
 - **Analyze**: Analyze data patterns
@@ -49,11 +56,13 @@ The simulation supports several built-in operation types:
 - **Decompress**: Decompress data
 
 #### GPU Operations
+
 - **Render**: Render graphics or compute
 - **Process**: GPU-accelerated processing
 - **Transform**: Transform data using GPU
 
 #### I/O Operations
+
 - **Read**: Read data from storage
 - **Write**: Write data to storage
 - **Network**: Send/receive network data
@@ -171,7 +180,7 @@ impl Op for CustomOp {
 }
 ```
 
-2. **Register the Operation**:
+1. **Register the Operation**:
 
 ```rust
 // In colony-core/src/ops/registry.rs
@@ -180,7 +189,7 @@ pub fn register_ops(registry: &mut OpRegistry) {
 }
 ```
 
-3. **Add to Configuration**:
+1. **Add to Configuration**:
 
 ```toml
 # In game config
@@ -405,4 +414,5 @@ mod integration_tests {
 
 ---
 
-**Operations and Pipelines are the heart of the Colony Simulator. Understanding them is key to building effective simulations and mods.** 🏭⚙️
+**Operations and Pipelines are the heart of the Colony Simulator. Understanding
+them is key to building effective simulations and mods.** 🏭⚙️

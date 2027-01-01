@@ -1,9 +1,12 @@
 # Guide: How to Build a Mod
 
 !!! warning "Documentation status"
-    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
 
-This guide will walk you through the complete process of building a mod for the Colony Simulator, from initial setup to final deployment.
+This guide will walk you through the complete process of building a mod for the
+Colony Simulator, from initial setup to final deployment.
 
 ## Overview
 
@@ -65,7 +68,7 @@ ls -la
 
 The CLI creates this structure:
 
-```
+```text
 my-awesome-mod/
 ├── mod.toml              # Mod manifest
 ├── Cargo.toml           # Rust dependencies
@@ -347,7 +350,7 @@ features = [
 colony-modsdk-testing = "0.9.0"
 ```
 
-### Mod Manifest
+### Mod Manifest (Step 3: Configure Dependencies)
 
 Update `mod.toml` with operation definitions:
 
@@ -510,7 +513,7 @@ colony-mod build --features "gpu,network"
 
 The build process creates:
 
-```
+```text
 pkg/
 ├── my_awesome_mod.js        # JavaScript bindings
 ├── my_awesome_mod_bg.wasm   # WASM module
@@ -642,7 +645,7 @@ colony-mod package --compress gzip
 
 The package includes:
 
-```
+```text
 my-awesome-mod-0.1.0.tar.gz
 ├── mod.toml              # Mod manifest
 ├── pkg/                  # WASM modules
@@ -699,7 +702,9 @@ cargo run --bin colony-headless
 
 ### Monitor Mod Performance
 
-The `colony-simulator --monitor`, `--metrics`, and `--log-level` commands are unimplemented. Use the desktop window or headless HTTP routes described in [Getting started](../getting-started.md).
+The `colony-simulator --monitor`, `--metrics`, and `--log-level` commands are
+unimplemented. Use the desktop window or headless HTTP routes described in
+[Getting started](../getting-started.md).
 
 ## Troubleshooting
 
@@ -762,8 +767,10 @@ Building a mod for the Colony Simulator involves several steps:
 6. **Signing**: Sign the mod for authenticity
 7. **Deployment**: Deploy the mod to the simulation
 
-By following these steps and best practices, you can create effective, reliable mods that enhance the Colony Simulator's capabilities.
+By following these steps and best practices, you can create effective, reliable
+mods that enhance the Colony Simulator's capabilities.
 
 ---
 
-**Building mods is a rewarding process that allows you to extend and customize the Colony Simulator.** 🏭🛠️
+**Building mods is a rewarding process that allows you to extend and customize
+the Colony Simulator.** 🏭🛠️

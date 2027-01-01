@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 // VecDeque import removed - not used in this file
 
 #[derive(bevy::prelude::Resource, Default, Clone, Debug, Serialize, Deserialize)]
@@ -44,7 +44,8 @@ impl SessionCtl {
 
     pub fn update_autosave_tick(&mut self, current_tick: u64) {
         let ticks_per_minute = 60000 / 16; // 1 minute in 16ms ticks
-        self.next_autosave_tick = current_tick + (self.autosave_every_min as u64 * ticks_per_minute);
+        self.next_autosave_tick =
+            current_tick + (self.autosave_every_min as u64 * ticks_per_minute);
     }
 }
 
@@ -67,17 +68,12 @@ pub struct ReplayLog {
     pub max_events: usize,        // bounded buffer size
 }
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
-pub enum ReplayMode { 
-    Off, 
-    Record, 
-    Playback 
-}
-
-impl Default for ReplayMode {
-    fn default() -> Self {
-        Self::Off
-    }
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ReplayMode {
+    #[default]
+    Off,
+    Record,
+    Playback,
 }
 
 impl ReplayLog {
@@ -105,7 +101,7 @@ impl ReplayLog {
     pub fn record_event(&mut self, event: ReplayEvent) {
         if self.mode == ReplayMode::Record {
             self.events.push(event);
-            
+
             // Keep buffer bounded
             if self.events.len() > self.max_events {
                 self.events.remove(0);
@@ -183,7 +179,10 @@ pub fn session_control_system(
                     // TODO: Handle tick replay
                     println!("Replaying tick: {}", n);
                 }
-                ReplayEvent::EnqueueJob { pipeline_id, payload } => {
+                ReplayEvent::EnqueueJob {
+                    pipeline_id,
+                    payload,
+                } => {
                     // TODO: Replay job enqueue
                     println!("Replaying job enqueue: {} ({} bytes)", pipeline_id, payload);
                 }
@@ -197,7 +196,10 @@ pub fn session_control_system(
                 }
                 ReplayEvent::SimStart { seed, scenario_id } => {
                     // TODO: Replay sim start
-                    println!("Replaying sim start: seed={}, scenario={}", seed, scenario_id);
+                    println!(
+                        "Replaying sim start: seed={}, scenario={}",
+                        seed, scenario_id
+                    );
                 }
                 ReplayEvent::RitualStarted { id } => {
                     // TODO: Replay ritual start
@@ -269,15 +271,15 @@ mod tests {
 
     #[test]
     fn test_replay_event_serialization() {
-        let event = ReplayEvent::SimStart { 
-            seed: 42, 
-            scenario_id: "test".to_string() 
+        let event = ReplayEvent::SimStart {
+            seed: 42,
+            scenario_id: "test".to_string(),
         };
-        
+
         // Test that it can be serialized/deserialized
         let serialized = serde_json::to_string(&event).unwrap();
         let deserialized: ReplayEvent = serde_json::from_str(&serialized).unwrap();
-        
+
         match deserialized {
             ReplayEvent::SimStart { seed, scenario_id } => {
                 assert_eq!(seed, 42);

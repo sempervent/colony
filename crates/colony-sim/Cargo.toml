@@ -2,6 +2,7 @@
 name = "colony-sim"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 
 [dependencies]
 colony-core = { path = "../colony-core" }
@@ -9,3 +10,8 @@ colony-io = { path = "../colony-io" }
 tokio = { workspace = true }
 rand = { workspace = true }
 serde = { workspace = true }
+
+[features]
+desktop = []
+can_real = []
+modbus_real = []

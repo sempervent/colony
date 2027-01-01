@@ -1,9 +1,13 @@
 # Modding: Lua Events
 
 !!! warning "Documentation status"
-    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
 
-Lua events provide flexible, event-driven scripting capabilities for the Colony Simulator. This guide explains how to create, implement, and integrate Lua event handlers into your mods.
+Lua events provide flexible, event-driven scripting capabilities for the Colony
+Simulator. This guide explains how to create, implement, and integrate Lua event
+handlers into your mods.
 
 ## Overview
 
@@ -697,7 +701,8 @@ colony.events.register("tick_start", debug_handler)
 
 ### Design Guidelines
 
-1. **Single Responsibility**: Each event handler should have a single responsibility
+1. **Single Responsibility**: Each event handler should have a single
+   responsibility
 2. **Error Handling**: Always handle errors gracefully
 3. **Performance**: Keep event handlers efficient
 4. **State Management**: Manage state carefully in event handlers
@@ -721,4 +726,5 @@ colony.events.register("tick_start", debug_handler)
 
 ---
 
-**Lua events provide powerful, flexible scripting capabilities for the Colony Simulator. Understanding these concepts is key to creating effective mods.** 🏭📜
+**Lua events provide powerful, flexible scripting capabilities for the Colony
+Simulator. Understanding these concepts is key to creating effective mods.** 🏭📜

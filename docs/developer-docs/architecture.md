@@ -1,15 +1,20 @@
 # Developer Docs: Architecture Overview
 
 !!! warning "Documentation status"
-    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
 
-This document provides a comprehensive overview of the Colony Simulator's architecture, design principles, and implementation details.
+This document provides a comprehensive overview of the Colony Simulator's
+architecture, design principles, and implementation details.
 
 ## 🏗️ System Architecture
 
 ### High-Level Overview
 
-The Colony Simulator is built on a modern, modular architecture using Rust and the Bevy ECS (Entity Component System) framework. The system is designed for performance, maintainability, and extensibility.
+The Colony Simulator is built on a modern, modular architecture using Rust and
+the Bevy ECS (Entity Component System) framework. The system is designed for
+performance, maintainability, and extensibility.
 
 ```mermaid
 flowchart TD
@@ -41,7 +46,9 @@ flowchart TD
 ### Core Components
 
 #### 1. Colony Core (`colony-core`)
+
 The heart of the simulation engine, containing:
+
 - **ECS Systems**: Game logic and simulation systems
 - **Components**: Data structures for entities
 - **Resources**: Global state management
@@ -49,21 +56,27 @@ The heart of the simulation engine, containing:
 - **Modding Runtime**: WASM and Lua execution environments
 
 #### 2. Desktop Application (`colony-desktop`)
+
 The graphical user interface built with Bevy's UI system:
+
 - **Dashboard**: Real-time system monitoring
 - **Controls**: Simulation management
 - **Visualization**: Charts and graphs
 - **Settings**: Configuration management
 
 #### 3. Headless Server (`colony-headless`)
+
 REST API server for programmatic access:
+
 - **HTTP Endpoints**: RESTful API for external control
 - **Session Management**: Simulation state management
 - **Metrics Export**: Performance data export
 - **Mod Management**: Remote mod control
 
 #### 4. Modding SDK (`colony-modsdk`)
+
 Development tools and APIs for mod creation:
+
 - **WASM ABI**: WebAssembly interface definitions
 - **Lua API**: Lua scripting interface
 - **CLI Tools**: Command-line mod management
@@ -76,18 +89,21 @@ Development tools and APIs for mod creation:
 The Colony Simulator uses Bevy's ECS for efficient, data-oriented design:
 
 #### Entities
+
 - **Workers**: Individual processing units
 - **Workyards**: Facilities housing workers
 - **Jobs**: Data processing tasks
 - **Events**: System events and notifications
 
 #### Components
+
 - **Worker**: Worker state and capabilities
 - **Workyard**: Facility properties and status
 - **Job**: Task definition and progress
 - **Transform**: Spatial positioning (for visualization)
 
 #### Resources
+
 - **Colony**: Global colony state
 - **JobQueue**: Pending job management
 - **FaultKpi**: Fault tracking and metrics
@@ -95,6 +111,7 @@ The Colony Simulator uses Bevy's ECS for efficient, data-oriented design:
 - **ModLoader**: Mod management and execution
 
 #### Systems
+
 - **Update Systems**: Core simulation logic
 - **Rendering Systems**: UI and visualization
 - **Event Systems**: Event processing and handling
@@ -139,7 +156,8 @@ app.add_systems(Update, (
 
 ### Simulation Loop
 
-The simulation runs in discrete ticks, with each tick representing a fixed time interval:
+The simulation runs in discrete ticks, with each tick representing a fixed time
+interval:
 
 ```mermaid
 sequenceDiagram
@@ -201,12 +219,14 @@ pub struct Worker {
 ```
 
 #### Worker States
+
 - **Idle**: Available for work
 - **Running**: Currently processing a job
 - **Faulted**: Experiencing errors
 - **Maintenance**: Undergoing repair
 
 #### Worker Classes
+
 - **CPU**: General-purpose processing
 - **GPU**: Parallel processing
 - **I/O**: Input/output operations
@@ -224,6 +244,7 @@ pub struct Pipeline {
 ```
 
 #### Operations
+
 - **UDP Demux**: Network packet processing
 - **HTTP Parse**: Web request handling
 - **Decode**: Data decompression
@@ -246,6 +267,7 @@ pub struct FaultKpi {
 ```
 
 #### Fault Types
+
 - **Transient**: Temporary failures that resolve automatically
 - **Sticky**: Persistent failures requiring intervention
 - **Cascading**: Failures that trigger additional failures
@@ -264,6 +286,7 @@ pub struct ResearchState {
 ```
 
 #### Research Categories
+
 - **Efficiency**: Worker performance improvements
 - **Reliability**: Fault tolerance enhancements
 - **Capacity**: Resource limit increases
@@ -284,6 +307,7 @@ pub struct WasmHost {
 ```
 
 #### Execution Environment
+
 - **Fuel Limits**: Prevent infinite loops
 - **Memory Limits**: Control memory usage
 - **Sandbox Mode**: Restrict system access
@@ -301,7 +325,8 @@ pub struct LuaHost {
 }
 ```
 
-#### Execution Environment
+#### Execution Environment (Lua Host)
+
 - **Instruction Budget**: Limit execution time
 - **Memory Limits**: Control memory usage
 - **Sandbox Mode**: Restrict system access
@@ -321,6 +346,7 @@ pub struct HotReloadManager {
 ```
 
 #### Hot Reload Features
+
 - **File Watching**: Automatic detection of mod changes
 - **Atomic Updates**: Safe mod replacement
 - **Rollback**: Revert to previous version on failure
@@ -331,12 +357,14 @@ pub struct HotReloadManager {
 ### Optimization Strategies
 
 #### ECS Benefits
+
 - **Data Locality**: Components are stored contiguously
 - **Cache Efficiency**: Better CPU cache utilization
 - **Parallel Processing**: Systems can run in parallel
 - **Memory Efficiency**: Reduced memory fragmentation
 
 #### System Design
+
 - **System Splitting**: Break large systems into smaller ones
 - **Resource Sharing**: Minimize resource conflicts
 - **Event Batching**: Group related events together
@@ -345,12 +373,14 @@ pub struct HotReloadManager {
 ### Scalability
 
 #### Horizontal Scaling
+
 - **Worker Distribution**: Spread workers across multiple workyards
 - **Load Balancing**: Distribute work evenly
 - **Resource Pooling**: Share resources across systems
 - **Fault Isolation**: Prevent failures from spreading
 
 #### Vertical Scaling
+
 - **Resource Optimization**: Maximize resource utilization
 - **Performance Tuning**: Optimize system performance
 - **Memory Management**: Efficient memory usage
@@ -361,12 +391,14 @@ pub struct HotReloadManager {
 ### Sandboxing
 
 #### WASM Sandboxing
+
 - **Memory Isolation**: Separate memory spaces
 - **Fuel Limits**: Prevent infinite loops
 - **Capability Gating**: Control system access
 - **Content Signing**: Verify mod authenticity
 
 #### Lua Sandboxing
+
 - **Instruction Limits**: Control execution time
 - **Memory Limits**: Control memory usage
 - **Function Restrictions**: Limit available functions
@@ -375,12 +407,14 @@ pub struct HotReloadManager {
 ### Security Measures
 
 #### Mod Validation
+
 - **Manifest Validation**: Verify mod structure
 - **Capability Checking**: Ensure proper permissions
 - **Content Verification**: Check mod integrity
 - **Signature Validation**: Verify mod authenticity
 
 #### Runtime Security
+
 - **Execution Monitoring**: Monitor mod execution
 - **Resource Limits**: Enforce resource constraints
 - **Fault Isolation**: Prevent mod failures from affecting system
@@ -391,18 +425,21 @@ pub struct HotReloadManager {
 ### Test Organization
 
 #### Unit Tests
+
 - **Component Tests**: Test individual components
 - **System Tests**: Test individual systems
 - **Resource Tests**: Test resource management
 - **Utility Tests**: Test helper functions
 
 #### Integration Tests
+
 - **End-to-End Tests**: Test complete workflows
 - **API Tests**: Test REST API endpoints
 - **Mod Tests**: Test mod execution
 - **Performance Tests**: Test system performance
 
 #### Property Tests
+
 - **Determinism Tests**: Verify deterministic behavior
 - **Invariant Tests**: Verify system invariants
 - **Stress Tests**: Test under extreme conditions
@@ -411,12 +448,14 @@ pub struct HotReloadManager {
 ### Test Infrastructure
 
 #### Test Harness
+
 - **Test Runner**: Automated test execution
 - **Test Data**: Synthetic test data generation
 - **Test Environment**: Isolated test environment
 - **Test Reporting**: Test result reporting
 
 #### CI/CD Integration
+
 - **Automated Testing**: Run tests on every commit
 - **Performance Monitoring**: Track performance over time
 - **Quality Gates**: Prevent low-quality code
@@ -431,7 +470,9 @@ Now that you understand the architecture:
 3. **Mod**: Create custom mods using the SDK
 4. **Optimize**: Improve system performance
 
-The architecture is designed to be extensible and maintainable. Whether you're adding new features, optimizing performance, or creating mods, the modular design should support your needs.
+The architecture is designed to be extensible and maintainable. Whether you're
+adding new features, optimizing performance, or creating mods, the modular
+design should support your needs.
 
 ## 🔄 System Interaction Diagrams
 

@@ -2,6 +2,7 @@
 name = "colony-io"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 
 [dependencies]
 tokio = { workspace = true }
@@ -13,3 +14,8 @@ rand_pcg = "0.3"
 chrono = { workspace = true }
 async-trait = "0.1"
 # colony-core dependency removed - not actually used
+
+[features]
+desktop = []
+can_real = []
+modbus_real = []

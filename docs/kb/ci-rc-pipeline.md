@@ -1,9 +1,13 @@
 # Knowledge Base: CI & RC Pipeline
 
 !!! warning "Documentation status"
-    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
 
-This article provides comprehensive guidance on the Continuous Integration (CI) and Release Candidate (RC) pipeline for the Colony Simulator, covering the build process, testing, and release management.
+This article provides comprehensive guidance on the Continuous Integration (CI)
+and Release Candidate (RC) pipeline for the Colony Simulator, covering the build
+process, testing, and release management.
 
 ## Overview
 
@@ -840,7 +844,9 @@ jobs:
 
 ## Conclusion
 
-The CI & RC pipeline is essential for maintaining quality and reliability in the Colony Simulator. By following best practices and using the right tools, you can ensure smooth development and release processes.
+The CI & RC pipeline is essential for maintaining quality and reliability in the
+Colony Simulator. By following best practices and using the right tools, you can
+ensure smooth development and release processes.
 
 Key points to remember:
 

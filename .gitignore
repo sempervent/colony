@@ -22,3 +22,6 @@ target
 
 # MkDocs build output
 site/
+
+# pyspelling compiled dictionary
+.pyspelling-en.dict

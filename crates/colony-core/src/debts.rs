@@ -1,15 +1,35 @@
 use bevy::prelude::*;
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 use std::collections::HashMap;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum Debt {
-    PowerMult { mult: f32, until_tick: u64 },
-    HeatAdd { celsius: f32, until_tick: u64 },
-    BandwidthTax { mult: f32, until_tick: u64 },
-    VramLeak { mb_per_tick: f32, until_tick: u64 },
-    FaultBias { kind: String, weight_mult: f32, until_tick: u64 },
-    Illusion { metric: String, delta: f32, until_tick: u64 }, // UI only
+    PowerMult {
+        mult: f32,
+        until_tick: u64,
+    },
+    HeatAdd {
+        celsius: f32,
+        until_tick: u64,
+    },
+    BandwidthTax {
+        mult: f32,
+        until_tick: u64,
+    },
+    VramLeak {
+        mb_per_tick: f32,
+        until_tick: u64,
+    },
+    FaultBias {
+        kind: String,
+        weight_mult: f32,
+        until_tick: u64,
+    },
+    Illusion {
+        metric: String,
+        delta: f32,
+        until_tick: u64,
+    }, // UI only
 }
 
 impl Debt {
@@ -43,9 +63,7 @@ pub struct Debts {
 
 impl Debts {
     pub fn new() -> Self {
-        Self {
-            active: Vec::new(),
-        }
+        Self { active: Vec::new() }
     }
 
     pub fn add_debt(&mut self, debt: Debt) {
@@ -123,7 +141,10 @@ impl Debts {
             .iter()
             .filter(|debt| !debt.is_expired(current_tick))
             .filter_map(|debt| {
-                if let Debt::FaultBias { kind, weight_mult, .. } = debt {
+                if let Debt::FaultBias {
+                    kind, weight_mult, ..
+                } = debt
+                {
                     if kind == fault_kind {
                         Some(*weight_mult)
                     } else {
@@ -151,32 +172,35 @@ impl Debts {
     pub fn clear_debts_by_type(&mut self, debt_type: &str) {
         match debt_type {
             "PowerMult" => {
-                self.active.retain(|debt| !matches!(debt, Debt::PowerMult { .. }));
+                self.active
+                    .retain(|debt| !matches!(debt, Debt::PowerMult { .. }));
             }
             "HeatAdd" => {
-                self.active.retain(|debt| !matches!(debt, Debt::HeatAdd { .. }));
+                self.active
+                    .retain(|debt| !matches!(debt, Debt::HeatAdd { .. }));
             }
             "BandwidthTax" => {
-                self.active.retain(|debt| !matches!(debt, Debt::BandwidthTax { .. }));
+                self.active
+                    .retain(|debt| !matches!(debt, Debt::BandwidthTax { .. }));
             }
             "VramLeak" => {
-                self.active.retain(|debt| !matches!(debt, Debt::VramLeak { .. }));
+                self.active
+                    .retain(|debt| !matches!(debt, Debt::VramLeak { .. }));
             }
             "FaultBias" => {
-                self.active.retain(|debt| !matches!(debt, Debt::FaultBias { .. }));
+                self.active
+                    .retain(|debt| !matches!(debt, Debt::FaultBias { .. }));
             }
             "Illusion" => {
-                self.active.retain(|debt| !matches!(debt, Debt::Illusion { .. }));
+                self.active
+                    .retain(|debt| !matches!(debt, Debt::Illusion { .. }));
             }
             _ => {}
         }
     }
 }
 
-pub fn apply_debts_system(
-    mut debts: ResMut<Debts>,
-    clock: Res<super::SimClock>,
-) {
+pub fn apply_debts_system(mut debts: ResMut<Debts>, clock: Res<super::SimClock>) {
     let current_tick = clock.now.timestamp_millis() as u64 / 16;
     debts.clear_expired(current_tick);
 }
@@ -187,7 +211,10 @@ mod tests {
 
     #[test]
     fn test_debt_expiration() {
-        let debt = Debt::PowerMult { mult: 1.2, until_tick: 100 };
+        let debt = Debt::PowerMult {
+            mult: 1.2,
+            until_tick: 100,
+        };
         assert!(!debt.is_expired(50));
         assert!(debt.is_expired(100));
         assert!(debt.is_expired(150));
@@ -198,9 +225,18 @@ mod tests {
         let mut debts = Debts::new();
         let current_tick = 100;
 
-        debts.add_debt(Debt::PowerMult { mult: 1.2, until_tick: 200 });
-        debts.add_debt(Debt::PowerMult { mult: 1.1, until_tick: 200 });
-        debts.add_debt(Debt::HeatAdd { celsius: 5.0, until_tick: 200 });
+        debts.add_debt(Debt::PowerMult {
+            mult: 1.2,
+            until_tick: 200,
+        });
+        debts.add_debt(Debt::PowerMult {
+            mult: 1.1,
+            until_tick: 200,
+        });
+        debts.add_debt(Debt::HeatAdd {
+            celsius: 5.0,
+            until_tick: 200,
+        });
 
         assert_eq!(debts.get_power_multiplier(current_tick), 1.2 * 1.1);
         assert_eq!(debts.get_heat_addition(current_tick), 5.0);
@@ -211,8 +247,14 @@ mod tests {
         let mut debts = Debts::new();
         let current_tick = 100;
 
-        debts.add_debt(Debt::PowerMult { mult: 1.2, until_tick: 50 }); // expired
-        debts.add_debt(Debt::PowerMult { mult: 1.1, until_tick: 200 }); // active
+        debts.add_debt(Debt::PowerMult {
+            mult: 1.2,
+            until_tick: 50,
+        }); // expired
+        debts.add_debt(Debt::PowerMult {
+            mult: 1.1,
+            until_tick: 200,
+        }); // active
 
         debts.clear_expired(current_tick);
         assert_eq!(debts.active.len(), 1);
@@ -224,10 +266,10 @@ mod tests {
         let mut debts = Debts::new();
         let current_tick = 100;
 
-        debts.add_debt(Debt::FaultBias { 
-            kind: "StickyConfig".to_string(), 
-            weight_mult: 1.5, 
-            until_tick: 200 
+        debts.add_debt(Debt::FaultBias {
+            kind: "StickyConfig".to_string(),
+            weight_mult: 1.5,
+            until_tick: 200,
         });
 
         assert_eq!(debts.get_fault_bias("StickyConfig", current_tick), 1.5);
