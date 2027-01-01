@@ -132,8 +132,9 @@ inside the game.
   present for cargo-deny. `/metrics/summary` still includes canned metric
   fields alongside a `colony.power_draw_kw` value.
 - Local `cargo audit` reported 0 vulnerabilities and 16 allowed warnings.
-  Local `cargo deny check` failed on `RUSTSEC-2026-0543` because `chrono`
-  0.4 is unmaintained and has no patched release.
+  Local `cargo deny check` passed with `deny.toml`. That file records
+  `RUSTSEC-2026-0543` because `chrono` 0.4 is unmaintained, cargo audit
+  treats it as an allowed warning, and no patched release exists.
 - Historical changelog entries for `0.9.0-rc1` describe coverage, SBOM, and
   release packaging. No matching GitHub Release exists.
 
