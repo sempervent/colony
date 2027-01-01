@@ -1,5 +1,8 @@
 # Modding: CLI Tools
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 The Colony Mod CLI provides comprehensive tools for creating, managing, and testing mods. This guide explains how to use the CLI tools effectively for mod development.
 
 ## Overview
@@ -18,13 +21,10 @@ The Colony Mod CLI provides:
 ### Install the CLI
 
 ```bash
-# Install from crates.io
-cargo install colony-mod-cli
-
-# Install from source
-git clone https://github.com/colony-simulator/colony.git
+git clone https://github.com/sempervent/colony.git
 cd colony
-cargo install --path crates/colony-mod-cli
+cargo build --bin colony-mod
+./target/debug/colony-mod --help
 ```
 
 ### Verify Installation

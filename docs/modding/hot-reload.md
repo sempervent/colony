@@ -1,5 +1,8 @@
 # Modding: Hot Reload
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 Hot reload functionality allows you to update and reload mods at runtime without restarting the game. This guide explains how hot reload works, how to use it, and how to create hot-reloadable mods.
 
 ## Overview

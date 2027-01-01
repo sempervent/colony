@@ -1,5 +1,8 @@
 # Developer Docs: Corruption & Faults
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 The corruption and fault system is a core mechanic that adds unpredictability and challenge to the Colony Simulator. This document explains how corruption spreads, how faults occur, and how to implement robust fault handling.
 
 ## Overview

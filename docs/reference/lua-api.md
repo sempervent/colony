@@ -1,5 +1,8 @@
 # Reference: Lua API
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 This document provides comprehensive reference for the Lua scripting API available to mods in the Asynchronous Colony Simulator.
 
 ## Overview

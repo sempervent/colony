@@ -1,5 +1,8 @@
 # Developer Docs: Sessions & Replay
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 The sessions and replay system provides comprehensive session management, deterministic replay capabilities, and save/load functionality. This document explains how these systems work and how to implement them.
 
 ## Overview

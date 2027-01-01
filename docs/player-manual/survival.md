@@ -1,5 +1,8 @@
 # Player Manual: Survival Guide
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 Master the art of keeping your colony alive through crises, resource shortages, and unexpected events.
 
 ## 🚨 Crisis Management

@@ -1,192 +1,82 @@
-# Asynchronous Colony Simulator
+# Compute Colony
 
-Welcome to the **Asynchronous Colony Simulator** - a comprehensive simulation of computational colonies with advanced modding support, deterministic replay, and real-time performance optimization.
+Compute Colony is a Rust simulation of a computational colony: workers, workyards, jobs, and shared resources such as power, heat, bandwidth, and corruption. The repository is [`sempervent/colony`](https://github.com/sempervent/colony). Source builds produce a Bevy desktop binary and an Axum headless HTTP server.
 
-## 🎯 What is Colony Simulator?
+This site is the public documentation for that repository. Start with the verified command path, then read the status notes before treating later chapters as a complete product manual.
 
-The Colony Simulator is a sophisticated simulation engine that models computational colonies - distributed systems of workers processing data through complex pipelines. It combines real-time resource management, fault tolerance, and modding capabilities to create an engaging and educational experience.
+## Verified command path
 
-### Key Features
+These commands were checked against the current tree on 2027-01-01. The headless server listens on port 8080 and does not accept `--help`, `--port`, or `--scenario`.
 
-- **🏭 Resource Management**: Power, heat, bandwidth, and corruption modeling
-- **⚡ GPU Acceleration**: Advanced batching and VRAM management
-- **🔄 Fault Tolerance**: Comprehensive fault injection and recovery systems
-- **🎲 Black Swans**: Unpredictable events that reshape your colony
-- **🔬 Research System**: Technology trees and mutation mechanics
-- **🎮 Victory/Loss Conditions**: Strategic gameplay with clear objectives
-- **📊 Deterministic Replay**: Debug and analyze with perfect reproducibility
-- **🔧 Modding Support**: WASM and Lua scripting with hot reload
-- **🛡️ Security**: Sandboxed execution with capability gating
-
-## 🚀 Quick Start
-
-### For Players
-
-1. **Download** the latest release from [GitHub Releases](https://github.com/colony-simulator/colony/releases)
-2. **Extract** and run `./colony-desktop` for the graphical interface
-3. **Start** with the "First Light Chill" scenario
-4. **Learn** the basics in our [Player Manual](player-manual/basics.md)
-
-### For Developers
-
-1. **Clone** the repository: `git clone https://github.com/colony-simulator/colony.git`
-2. **Build** with `cargo build --workspace --all-features`
-3. **Run** tests with `cargo test --workspace --all-features`
-4. **Explore** the [Developer Docs](developer-docs/architecture.md)
-
-### For Modders
-
-1. **Install** the mod CLI: `cargo install colony-mod`
-2. **Create** your first mod: `colony-mod new com.example.mymod`
-3. **Follow** the [Modding Guide](modding/intro.md)
-4. **Test** with `colony-mod validate com.example.mymod`
-
-## 📚 Documentation Structure
-
-### 🎮 Player Manual
-- **[Basics](player-manual/basics.md)**: Learn the fundamentals of colony management
-- **[Survival Guide](player-manual/survival.md)**: Master resource management and fault recovery
-- **[Victory & Loss](player-manual/victory-loss.md)**: Understand win conditions and failure modes
-
-### 👨‍💻 Developer Docs
-- **[Architecture](developer-docs/architecture.md)**: System design and ECS architecture
-- **[Operations & Pipelines](developer-docs/ops-and-pipelines.md)**: Core processing systems
-- **[GPU Yard](developer-docs/gpu-yard.md)**: GPU batching and VRAM management
-- **[Corruption & Faults](developer-docs/corruption-faults.md)**: Fault injection and recovery
-- **[Research & Rituals](developer-docs/research-rituals.md)**: Technology trees and mutations
-- **[Sessions & Replay](developer-docs/sessions-replay.md)**: Save/load and deterministic replay
-- **[Verification](developer-docs/verification-m8.md)**: Testing and quality assurance
-
-### 🔧 Modding
-- **[Introduction](modding/intro.md)**: Getting started with modding
-- **[WASM Operations](modding/wasm-ops.md)**: Creating custom operations
-- **[Lua Events](modding/lua-events.md)**: Event-driven scripting
-- **[Hot Reload](modding/hot-reload.md)**: Live mod development
-- **[Capabilities](modding/capabilities.md)**: Security and permissions
-- **[CLI Tools](modding/cli.md)**: Command-line mod management
-
-### 📖 Reference
-- **[Rust Crates](reference/rust-crates.md)**: API documentation
-- **[WASM ABI](reference/wasm-abi.md)**: WebAssembly interface
-- **[Lua API](reference/lua-api.md)**: Lua scripting interface
-- **[Configuration](reference/configs.md)**: Configuration files
-
-### 🎯 Guides
-- **[First Black Swan](guides/first-black-swan.md)**: Survive your first crisis
-- **[Add a New Operation](guides/add-op.md)**: Extend the simulation
-- **[Build a Mod](guides/build-mod.md)**: Create your first mod
-- **[Test a Mod](guides/test-mod.md)**: Quality assurance for mods
-
-### 🧠 Knowledge Base
-- **[Performance Tuning](kb/perf-tuning.md)**: Optimize your colony
-- **[Debugging](kb/debugging.md)**: Troubleshoot issues
-- **[Deterministic Replay](kb/deterministic-replay.md)**: Analyze with precision
-- **[CI & RC Pipeline](kb/ci-rc-pipeline.md)**: Release management
-
-## 🏗️ System Architecture
-
-```mermaid
-flowchart TD
-    IO[UDP/HTTP/CAN/Modbus] -->|Packets| Pipelines[Processing Pipelines]
-    Pipelines -->|Jobs| Workers[CPU/GPU/IO Workers]
-    Workers --> Resources[Heat/Power/Bandwidth]
-    Workers --> Corruption[Corruption Field]
-    Resources --> BlackSwans[Black Swan Events]
-    BlackSwans --> Mutations[Pipeline Mutations]
-    Mutations --> Pipelines
-    Research[Research System] -->|Unlocks| Pipelines
-    Mods[WASM/Lua Mods] -->|Custom Ops| Pipelines
-    Mods -->|Event Hooks| Workers
+```bash
+git clone https://github.com/sempervent/colony.git
+cd colony
+cargo build --workspace
+cargo run --bin colony-headless
 ```
 
-## 🎮 Gameplay Loop
+In a second terminal:
 
-1. **Setup**: Configure your colony with workers and workyards
-2. **Process**: Handle incoming data through processing pipelines
-3. **Manage**: Monitor resources, heat, and corruption levels
-4. **Research**: Unlock new technologies and capabilities
-5. **Adapt**: Respond to Black Swan events and system failures
-6. **Victory**: Achieve your colony's objectives or face defeat
+```bash
+curl -sS http://127.0.0.1:8080/state/summary
+curl -sS http://127.0.0.1:8080/clock
+curl -sS -X PUT http://127.0.0.1:8080/clock/scale \
+  -H "Content-Type: application/json" \
+  -d '{"scale":"seconds","value":1}'
+```
 
-## 🔬 Technical Highlights
+`GET /state/summary` returns JSON with `clock`, `colony`, `workers`, and `yards`. `PUT /clock/scale` updates the in-memory clock. Full transcript notes and extra commands are on [Getting started](getting-started.md).
 
-### Deterministic Simulation
-- **Seeded RNG**: Reproducible results with fixed seeds
-- **Event Logging**: Complete audit trail of all simulation events
-- **Replay System**: Perfect playback of any simulation run
-- **Debugging**: Step through any simulation with precision
+The desktop binary is:
 
-### Performance Optimization
-- **GPU Batching**: 2x throughput improvement through intelligent batching
-- **Thermal Management**: Dynamic throttling based on heat levels
-- **Resource Pooling**: Efficient memory and CPU utilization
-- **Async Processing**: Non-blocking I/O and computation
+```bash
+cargo run --bin colony-desktop
+```
 
-### Security & Sandboxing
-- **WASM Isolation**: Secure execution with fuel and memory limits
-- **Lua Sandboxing**: Restricted environment with capability gating
-- **Hot Reload Safety**: Atomic updates with rollback capability
-- **Content Signing**: Cryptographic verification of mod authenticity
+On macOS that process created a Bevy window titled `Compute Colony`. This documentation environment could not capture a screenshot. No screenshot is published here.
 
-## 🚀 Getting Started
+## What the simulation models
 
-Ready to dive in? Choose your path:
+The Bevy/`colony-core` loop keeps workers in yards and advances shared meters each update:
 
-<div class="grid cards" markdown>
+- **Workers** have CPU, GPU, and I/O skills, a state (`Idle`, `Queued`, `Running`, `Blocked`, `Recovering`), and per-worker corruption.
+- **Workyards** track heat, heat cap, power draw, and a bandwidth share. Startup currently spawns one CPU array and one GPU farm.
+- **Power** sums yard draw, applies debt multipliers, and scales dispatch when draw exceeds the cap.
+- **Heat** rises with yard workload and decays toward a floor of 20°C. Thermal throttle starts after a configurable knee of heat cap.
+- **Bandwidth** utilization is derived from I/O gigabits this tick over the colony bandwidth total. Latency grows after utilization passes 0.7.
+- **Corruption** decays each tick and rises with heat fraction, bandwidth utilization, and queue starvation. Idle workers recover faster.
 
--   :material-rocket-launch:{ .lg .middle } **New to Colony Simulator?**
+Those dynamics live in `colony-core`. Read [Status and limitations](status.md) before using the HTTP metrics as live telemetry: several headless routes currently return canned JSON.
 
-    ---
+## Implemented in this tree
 
-    Start with the [Player Manual](player-manual/basics.md) to learn the fundamentals of colony management.
+| Surface | What exists in source |
+| --- | --- |
+| Workspace crates | `colony-core`, `colony-io`, `colony-sim`, `colony-desktop`, `colony-headless`, `colony-mod`, `colony-mod-cli`, `colony-modsdk`, `colony-content`, `xtask` |
+| Desktop | `colony-desktop` Bevy app with a text UI and keyboard controls |
+| Headless | `colony-headless` Axum server bound to `0.0.0.0:8080` |
+| Core simulation | Jobs, schedulers, thermal/power/bandwidth/corruption systems, GPU dispatch, research/debts/black-swan types |
+| Content files | `crates/colony-content/scenarios.toml` and `pipelines.toml` |
+| Mod CLI | `colony-mod` with `new`, `validate`, `sign`, `docs`, and `list` |
 
-    [:octicons-arrow-right-24: Player Manual](player-manual/basics.md)
+## Design notes and incomplete surfaces
 
--   :material-code-tags:{ .lg .middle } **Want to contribute?**
+Later pages still describe a fuller game, including hot reload, Lua event execution, crates.io installs, GitHub Releases, Discord, and a complete replay product. Treat those chapters as historical design notes unless [Status and limitations](status.md) marks the command as verified.
 
-    ---
+Notable gaps observed in this tree:
 
-    Check out our [Developer Docs](developer-docs/architecture.md) and [Contributing Guide](contributing.md).
+- There are no GitHub Releases.
+- `colony-core` currently comments out Lua host, mod loader, and hot-reload systems.
+- Headless replay, session, GPU metrics, and several other routes acknowledge the request and return stub payloads.
+- `cargo test -p colony-core --lib` currently fails to compile.
 
-    [:octicons-arrow-right-24: Developer Docs](developer-docs/architecture.md)
+## Documentation map
 
--   :material-hammer-screwdriver:{ .lg .middle } **Interested in modding?**
+- [Getting started](getting-started.md): clone, build, headless curl path, desktop launch, mod CLI help
+- [Status and limitations](status.md): implemented features, stub HTTP behavior, replay, worker/resource details
+- [Player manual](player-manual/basics.md): intended player-facing concepts
+- [Developer docs](developer-docs/architecture.md): architecture notes
+- [Modding](modding/intro.md): mod layout and CLI notes
+- [License](license.md): MIT, matching the repository `LICENSE` file
 
-    ---
-
-    Explore the [Modding Guide](modding/intro.md) and create your first mod.
-
-    [:octicons-arrow-right-24: Modding Guide](modding/intro.md)
-
--   :material-book-open-page-variant:{ .lg .middle } **Need help?**
-
-    ---
-
-    Browse our [Knowledge Base](kb/perf-tuning.md) for troubleshooting and optimization tips.
-
-    [:octicons-arrow-right-24: Knowledge Base](kb/perf-tuning.md)
-
-</div>
-
-## 📈 Project Status
-
-The Colony Simulator is actively developed with regular releases. Current status:
-
-- **M1-M7**: ✅ Complete - All core features implemented
-- **M8**: ✅ Complete - End-to-end verification and release pipeline
-- **M9**: 🚧 In Progress - Documentation and knowledge base
-
-## 🤝 Community
-
-- **GitHub**: [colony-simulator/colony](https://github.com/colony-simulator/colony)
-- **Discord**: [Join our community](https://discord.gg/colony-simulator)
-- **Issues**: [Report bugs or request features](https://github.com/colony-simulator/colony/issues)
-- **Discussions**: [Community discussions](https://github.com/colony-simulator/colony/discussions)
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](license.md) file for details.
-
----
-
-**Welcome to the Colony. Your simulation awaits.** 🏭✨
+Repository: [https://github.com/sempervent/colony](https://github.com/sempervent/colony)

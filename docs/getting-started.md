@@ -1,334 +1,134 @@
-# Getting Started
+# Getting started
 
-Welcome to the Colony Simulator! This guide will help you get up and running quickly, whether you're a player, developer, or modder.
+This page lists commands that were executed against the current source tree. Commands that appear in older README or design notes and failed verification are listed separately.
 
-## 🎮 For Players
+## Prerequisites
 
-### Installation
+- Git
+- A current stable Rust toolchain (`rustc` / `cargo`)
+- Native libraries required by Bevy, plus Lua 5.4 development files for the `mlua` dependency in `colony-core`
 
-#### Option 1: Pre-built Binaries (Recommended)
-
-1. **Download** the latest release from [GitHub Releases](https://github.com/colony-simulator/colony/releases)
-2. **Extract** the archive to your desired location
-3. **Verify** the checksums: `sha256sum -c SHA256SUMS`
-4. **Run** the desktop application: `./colony-desktop`
-
-#### Option 2: Build from Source
+On macOS with Homebrew, Lua 5.4 is keg-only. The local verification build used:
 
 ```bash
-# Clone the repository
-git clone https://github.com/colony-simulator/colony.git
+export PKG_CONFIG_PATH="/opt/homebrew/opt/lua@5.4/lib/pkgconfig${PKG_CONFIG_PATH:+:$PKG_CONFIG_PATH}"
+```
+
+Linux CI images need the matching Lua 5.4 package for `pkg-config`.
+
+## Clone and build
+
+```bash
+git clone https://github.com/sempervent/colony.git
 cd colony
-
-# Build the desktop application
-cargo build --release --bin colony-desktop
-
-# Run the application
-./target/release/colony-desktop
+cargo build --workspace
 ```
 
-### First Steps
+That build produced these binaries in `target/debug/`:
 
-1. **Launch** the desktop application
-2. **Select** "First Light Chill" scenario (recommended for beginners)
-3. **Configure** your colony:
-   - Set power cap to 1000 kW
-   - Allocate 4 CPU workers
-   - Set bandwidth to 32 Gbps
-4. **Start** the simulation
-5. **Monitor** the dashboard for:
-   - Power consumption vs. capacity
-   - Heat levels in workyards
-   - Bandwidth utilization
-   - Corruption field growth
+- `colony-desktop`
+- `colony-headless`
+- `colony-mod`
+- `xtask`
 
-### Quick Tips
+`make build` also runs `cargo build --workspace`. `make help` prints the Makefile targets.
 
-- **Watch the power meter** - don't exceed your power capacity
-- **Monitor heat levels** - high heat reduces efficiency
-- **Keep corruption low** - it increases fault rates
-- **Research early** - unlock new capabilities
-- **Save frequently** - use the autosave feature
+## Headless server
 
-## 👨‍💻 For Developers
-
-### Prerequisites
-
-- **Rust** 1.70+ with Cargo
-- **Git** for version control
-- **Make** (optional, for build automation)
-
-### Development Setup
+`colony-headless` has no CLI flags. Passing `--help` still starts the server.
 
 ```bash
-# Clone the repository
-git clone https://github.com/colony-simulator/colony.git
-cd colony
-
-# Install development dependencies
-make install-deps
-
-# Build all crates
-make build
-
-# Run tests
-make test
-
-# Run linting
-make lint
-
-# Format code
-make fmt
+cargo run --bin colony-headless
 ```
 
-### Project Structure
+Expected log line:
 
-```
-colony/
-├── crates/
-│   ├── colony-core/          # Core simulation engine
-│   ├── colony-desktop/       # Desktop GUI application
-│   ├── colony-headless/      # Headless server
-│   ├── colony-mod-cli/       # Mod development CLI
-│   ├── colony-modsdk/        # Modding SDK
-│   └── xtask/                # Build and verification tools
-├── docs/                     # Documentation
-├── mods/                     # Example mods
-├── scripts/                  # Build and utility scripts
-└── tests/                    # Integration tests
+```text
+Headless server running on http://0.0.0.0:8080
 ```
 
-### Development Workflow
-
-1. **Create** a feature branch: `git checkout -b feature/my-feature`
-2. **Implement** your changes
-3. **Test** locally: `make test`
-4. **Lint** your code: `make lint`
-5. **Format** your code: `make fmt`
-6. **Commit** with descriptive messages
-7. **Push** and create a pull request
-
-### Running Tests
+From another terminal:
 
 ```bash
-# Run all tests
-cargo test --workspace --all-features
-
-# Run specific test suite
-cargo test --package colony-core --test unit_tests
-
-# Run integration tests
-cargo test --package colony-headless --test e2e_integration
-
-# Run benchmarks
-cargo bench --workspace --all-features
-```
-
-### Debugging
-
-- **Use** `RUST_LOG=debug` for verbose logging
-- **Enable** debug builds for better error messages
-- **Use** the replay system to debug deterministic issues
-- **Check** the [Debugging Guide](kb/debugging.md) for more tips
-
-## 🔧 For Modders
-
-### Prerequisites
-
-- **Rust** 1.70+ with Cargo
-- **WASM** toolchain (for WASM mods)
-- **Lua** 5.4+ (for Lua mods)
-
-### Installation
-
-```bash
-# Install the mod CLI
-cargo install colony-mod
-
-# Or build from source
-cargo build --release --bin colony-mod
-```
-
-### Creating Your First Mod
-
-```bash
-# Create a new mod
-colony-mod new com.example.mymod
-
-# Navigate to the mod directory
-cd com.example.mymod
-
-# Edit the mod manifest
-vim mod.toml
-
-# Add your code
-vim src/lib.rs  # For WASM mods
-vim scripts/on_tick.lua  # For Lua mods
-
-# Validate the mod
-colony-mod validate .
-
-# Test the mod
-colony-mod test .
-```
-
-### Mod Structure
-
-```
-com.example.mymod/
-├── mod.toml                  # Mod manifest
-├── src/
-│   └── lib.rs               # WASM operations
-├── scripts/
-│   ├── on_tick.lua          # Lua event handlers
-│   └── on_init.lua
-├── assets/                  # Mod assets
-└── README.md               # Mod documentation
-```
-
-### Mod Development Workflow
-
-1. **Create** your mod: `colony-mod new com.example.mymod`
-2. **Edit** the manifest: `mod.toml`
-3. **Implement** your code: WASM ops or Lua events
-4. **Validate** your mod: `colony-mod validate .`
-5. **Test** your mod: `colony-mod test .`
-6. **Package** your mod: `colony-mod package .`
-7. **Share** your mod with the community
-
-## 🚀 Headless Server
-
-### Running the Headless Server
-
-```bash
-# Build the headless server
-cargo build --release --bin colony-headless
-
-# Run with default settings
-./target/release/colony-headless
-
-# Run with custom port
-./target/release/colony-headless --port 8080
-
-# Run with specific scenario
-./target/release/colony-headless --scenario first_light_chill
-```
-
-### API Endpoints
-
-The headless server provides a REST API:
-
-- `GET /health` - Health check
-- `GET /session/status` - Session status
-- `POST /session/start` - Start a new session
-- `POST /session/pause` - Pause the session
-- `GET /metrics/summary` - Get simulation metrics
-- `GET /mods` - List installed mods
-- `POST /mods/enable` - Enable/disable a mod
-
-### Example API Usage
-
-```bash
-# Start a session
-curl -X POST http://localhost:8080/session/start \
+curl -sS http://127.0.0.1:8080/state/summary
+curl -sS http://127.0.0.1:8080/clock
+curl -sS -X PUT http://127.0.0.1:8080/clock/scale \
   -H "Content-Type: application/json" \
-  -d '{"scenario_id": "first_light_chill", "tick_scale": "RealTime"}'
-
-# Get metrics
-curl http://localhost:8080/metrics/summary
-
-# Pause the session
-curl -X POST http://localhost:8080/session/pause
+  -d '{"scale":"seconds","value":1}'
+curl -sS -X POST http://127.0.0.1:8080/job \
+  -H "Content-Type: application/json" \
+  -d '{"pipeline":["UdpDemux","Decode","Kalman"],"qos":"Balanced","deadline_ms":50,"payload_sz":4096}'
 ```
 
-## 🛠️ Build System
+Observed results on 2027-01-01:
 
-### Makefile Targets
+- `GET /state/summary` returned HTTP 200 JSON. Colony fields included `power_cap_kw: 1000.0` and `seed: 12345`. The `workers` and `yards` arrays in that handler are currently hardcoded.
+- `GET /clock` returned `tick_scale: "RealTime"`.
+- `PUT /clock/scale` returned `{"status":"ok","scale":"seconds","value":1}` and a later `GET /clock` showed `{"Seconds":1}`.
+- `POST /job` returned HTTP 200 with `"status":"created"` and a generated `job_id`. The handler builds a job object and currently does not enqueue it into a running ECS world.
+
+`GET /health` returned HTTP 404. That path is absent from the router.
+
+Session start expects a full `GameSetup` body with a nested `scenario` object. A body of `{"scenario_id":"first_light_chill","tick_scale":"RealTime"}` returned HTTP 422.
+
+## Desktop application
 
 ```bash
-make help          # Show available targets
-make build         # Build all crates
-make test          # Run all tests
-make e2e           # Run end-to-end tests
-make bench         # Run benchmarks
-make lint          # Run linting
-make fmt           # Format code
-make audit         # Security audit
-make verify        # Full verification suite
-make rc            # Build release candidate
-make clean         # Clean build artifacts
+cargo run --bin colony-desktop
 ```
 
-### Feature Flags
+On macOS the process logged `Creating new window Compute Colony` and stayed running until stopped. `--help` is not a desktop CLI. Screenshot capture failed in the documentation environment (`could not create image from display`), so this site does not include a screenshot.
 
-The build system supports several feature flags:
+Keyboard labels in the current text UI include Space to start, P to pause, and 1/2/3 for FCFS, SJF, and EDF. See the [desktop player notes](player-manual/desktop.md) and confirm behavior in the running window.
 
-- `desktop` - Enable desktop GUI features
-- `can_real` - Enable real CAN bus hardware
-- `modbus_real` - Enable real Modbus hardware
+## Mod CLI
+
+Build and print help from source. Crates.io installs named `colony-mod` or `colony-mod-cli` are unverified for this repository; use the in-tree binary.
 
 ```bash
-# Build with desktop features
-make build DESKTOP=1
-
-# Build with all features
-make build DESKTOP=1 CAN_REAL=1 MODBUS_REAL=1
+cargo build --bin colony-mod
+./target/debug/colony-mod --help
+./target/debug/colony-mod --version
 ```
 
-## 🔍 Troubleshooting
+Help lists `new`, `validate`, `sign`, `docs`, and `list`. Version printed `colony-mod 1.0`.
 
-### Common Issues
-
-#### Build Failures
+Verified scaffold and validate:
 
 ```bash
-# Clean and rebuild
-make clean
-make build
-
-# Check Rust version
-rustc --version  # Should be 1.70+
-
-# Update dependencies
-cargo update
+./target/debug/colony-mod new com.example.wave3demo --output /tmp
+./target/debug/colony-mod validate /tmp/com.example.wave3demo
 ```
 
-#### Runtime Errors
+`validate` exited 0 and reported that WASM op `Op_Example` was missing, which matches the scaffold (source in `ops/example_op.rs`, no compiled WASM artifact).
+
+`colony-mod test` is not a subcommand.
+
+## Replay
+
+There is no replay file in the repository. The HTTP call
 
 ```bash
-# Enable debug logging
-RUST_LOG=debug ./colony-desktop
-
-# Check system requirements
-./colony-desktop --check-requirements
+curl -sS -X POST http://127.0.0.1:8080/replay/start \
+  -H "Content-Type: application/json" \
+  -d '{"path":"my_save"}'
 ```
 
-#### Mod Issues
+returned `{"status":"replay_started","path":"my_save"}`. The handler currently echoes the path. Treat replay as a stub HTTP surface plus in-core `ReplayLog` types, not as a verified playback product. Details: [Status and limitations](status.md).
 
-```bash
-# Validate mod structure
-colony-mod validate com.example.mymod
+## Commands that failed or were not verified
 
-# Check mod dependencies
-colony-mod deps com.example.mymod
+| Command or claim | Result |
+| --- | --- |
+| GitHub Releases download of `colony-desktop` | No releases on `sempervent/colony` |
+| `./target/release/colony-headless --port 8080` | Binary ignores flags; port is hardcoded to 8080 |
+| `./target/release/colony-headless --scenario first_light_chill` | No scenario flag |
+| `./colony-desktop --check-requirements` | Desktop has no such flag |
+| `GET /health` | HTTP 404 |
+| `cargo test -p colony-core --lib` | Test crate failed to compile |
+| Screenshot or recorded replay exhibit | No image or replay artifact available |
+| Live Pages site at `https://sempervent.github.io/colony/` | GitHub 404 until this documentation workflow deploys from `main` |
 
-# Test mod in isolation
-colony-mod test com.example.mymod
-```
+## Next
 
-### Getting Help
-
-- **Documentation**: Browse the [Knowledge Base](kb/perf-tuning.md)
-- **GitHub Issues**: [Report bugs](https://github.com/colony-simulator/colony/issues)
-- **Discord**: [Join our community](https://discord.gg/colony-simulator)
-- **Discussions**: [Community discussions](https://github.com/colony-simulator/colony/discussions)
-
-## 📚 Next Steps
-
-Now that you're set up, explore the documentation:
-
-- **Players**: Start with the [Player Manual](player-manual/basics.md)
-- **Developers**: Dive into the [Developer Docs](developer-docs/architecture.md)
-- **Modders**: Follow the [Modding Guide](modding/intro.md)
-
-Welcome to the Colony! 🏭✨
+Read [Status and limitations](status.md) for worker/resource dynamics and the boundary between implemented systems and design notes.

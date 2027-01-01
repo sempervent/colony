@@ -1,5 +1,8 @@
 # Player Manual: Basics
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 Welcome to the Colony Simulator! This guide will teach you the fundamentals of managing a computational colony.
 
 ## 🎯 What is a Colony?

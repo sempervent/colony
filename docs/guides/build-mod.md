@@ -1,5 +1,8 @@
 # Guide: How to Build a Mod
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 This guide will walk you through the complete process of building a mod for the Colony Simulator, from initial setup to final deployment.
 
 ## Overview
@@ -34,7 +37,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 cargo install wasm-pack
 
 # Install colony-mod-cli
-cargo install colony-mod-cli
+cargo build --bin colony-mod
 
 # Verify installations
 rustc --version
@@ -688,28 +691,15 @@ colony-mod status my-awesome-mod
 ### Load Mod in Simulation
 
 ```bash
-# Start simulation with mod
-colony-simulator --mod my-awesome-mod
-
-# Start with specific scenario
-colony-simulator --scenario test_scenario --mod my-awesome-mod
-
-# Start with debug mode
-colony-simulator --debug --mod my-awesome-mod
+# Historical design notes. These flags are not implemented.
+# Verified launch commands are on Getting started.
+cargo run --bin colony-desktop
+cargo run --bin colony-headless
 ```
 
 ### Monitor Mod Performance
 
-```bash
-# Monitor mod performance
-colony-simulator --monitor --mod my-awesome-mod
-
-# Monitor with metrics
-colony-simulator --metrics --mod my-awesome-mod
-
-# Monitor with logging
-colony-simulator --log-level debug --mod my-awesome-mod
-```
+The `colony-simulator --monitor`, `--metrics`, and `--log-level` commands are unimplemented. Use the desktop window or headless HTTP routes described in [Getting started](../getting-started.md).
 
 ## Troubleshooting
 

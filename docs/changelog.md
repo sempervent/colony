@@ -1,5 +1,11 @@
 # Changelog
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](status.md) and [Getting started](getting-started.md) for commands that were executed against the current tree.
+
+!!! warning "Historical notes"
+    Entries below describe intended milestones. `sempervent/colony` currently has no GitHub Releases, and several listed verification claims have not been re-checked as a release pipeline. See [Status and limitations](status.md).
+
 All notable changes to the Colony Simulator are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),

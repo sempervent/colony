@@ -1,5 +1,8 @@
 # Code of Conduct
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](status.md) and [Getting started](getting-started.md) for commands that were executed against the current tree.
+
 ## Our Pledge
 
 We as members, contributors, and leaders pledge to make participation in our community a harassment-free experience for everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race, caste, color, religion, or sexual identity and orientation.
@@ -51,7 +54,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 If you experience or witness behavior that violates this Code of Conduct, please report it immediately. You can report violations through:
 
 * **GitHub Issues**: Create a private issue with the "code-of-conduct" label
-* **Email**: Send an email to [conduct@colony-simulator.com](mailto:conduct@colony-simulator.com)
+* **Email**: Send an email to [GitHub Issues](https://github.com/sempervent/colony/issues)
 * **Discord**: Contact a moderator directly in our Discord server
 * **Direct Contact**: Reach out to any project maintainer
 
@@ -141,9 +144,9 @@ Our moderation team consists of:
 
 ### Contact Information
 
-* **Email**: [conduct@colony-simulator.com](mailto:conduct@colony-simulator.com)
-* **GitHub**: [colony-simulator/colony](https://github.com/colony-simulator/colony)
-* **Discord**: [Join our community](https://discord.gg/colony-simulator)
+* **Email**: [GitHub Issues](https://github.com/sempervent/colony/issues)
+* **GitHub**: [sempervent/colony](https://github.com/sempervent/colony)
+* **Discord**: [Join our community](https://github.com/sempervent/colony/issues)
 
 ## Updates to This Code of Conduct
 

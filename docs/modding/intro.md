@@ -1,5 +1,8 @@
 # Modding: Introduction
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 Welcome to the Colony Simulator modding system! This guide will introduce you to the powerful modding capabilities that allow you to extend and customize the simulation.
 
 ## 🎯 What is Modding?
@@ -80,7 +83,7 @@ enqueue_job = false
 
 - **Rust** 1.70+ (for WASM mods)
 - **Lua** 5.4+ (for Lua scripts)
-- **Colony Mod CLI**: `cargo install colony-mod`
+- **Colony Mod CLI**: `cargo build --bin colony-mod`
 
 ### Creating Your First Mod
 
@@ -316,9 +319,9 @@ The Colony Simulator supports hot reloading of mods:
 
 ### API Reference
 
-- **[WASM ABI](wasm-abi.md)**: WebAssembly interface reference
-- **[Lua API](lua-api.md)**: Lua scripting interface reference
-- **[Configuration](configs.md)**: Configuration file reference
+- **[WASM ABI](../reference/wasm-abi.md)**: WebAssembly interface reference
+- **[Lua API](../reference/lua-api.md)**: Lua scripting interface reference
+- **[Configuration](../reference/configs.md)**: Configuration file reference
 
 ### Guides
 

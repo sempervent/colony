@@ -1,5 +1,8 @@
 # Guide: How to Add a New Operation
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 This guide will walk you through the process of adding a new operation to the Colony Simulator. Operations are the fundamental building blocks of work in the simulation.
 
 ## Overview

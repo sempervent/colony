@@ -1,5 +1,8 @@
 # Guide: How to Test a Mod
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 This guide will walk you through the complete process of testing a mod for the Colony Simulator, from unit tests to integration tests and performance testing.
 
 ## Overview

@@ -1,5 +1,8 @@
 # Developer Docs: Operations & Pipelines
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 Operations (Ops) and Pipelines are the fundamental building blocks of work in the Colony Simulator. This document explains how they work, how to create new ones, and how they integrate with the simulation.
 
 ## Overview

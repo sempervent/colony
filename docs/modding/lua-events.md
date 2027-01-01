@@ -1,5 +1,8 @@
 # Modding: Lua Events
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 Lua events provide flexible, event-driven scripting capabilities for the Colony Simulator. This guide explains how to create, implement, and integrate Lua event handlers into your mods.
 
 ## Overview

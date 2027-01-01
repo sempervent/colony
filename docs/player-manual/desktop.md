@@ -1,5 +1,8 @@
 # Desktop Application - Player Guide
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 ## Overview
 
 Compute Colony Desktop is an interactive colony management simulation where you control a computational infrastructure. Your goal is to manage power, bandwidth, workers, and simulators to maintain a stable and efficient colony.
@@ -9,7 +12,6 @@ Compute Colony Desktop is an interactive colony management simulation where you 
 ### Running the Game
 
 ```bash
-cd /Users/joshuagrant/dev/colony
 cargo run --bin colony-desktop
 ```
 

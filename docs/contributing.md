@@ -1,5 +1,8 @@
 # Contributing to Colony Simulator
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](status.md) and [Getting started](getting-started.md) for commands that were executed against the current tree.
+
 Thank you for your interest in contributing to the Colony Simulator! This guide will help you get started with contributing to the project.
 
 ## 🤝 How to Contribute
@@ -36,7 +39,7 @@ We welcome various types of contributions:
 
 ```bash
 # Clone the repository
-git clone https://github.com/colony-simulator/colony.git
+git clone https://github.com/sempervent/colony.git
 cd colony
 
 # Install development dependencies
@@ -420,15 +423,12 @@ We follow the [Contributor Covenant](https://www.contributor-covenant.org/):
 
 ### Maintainers
 
-- **Project Lead**: [Your Name] - [email@example.com]
-- **Technical Lead**: [Technical Lead Name] - [tech@example.com]
-- **Community Manager**: [Community Manager Name] - [community@example.com]
+Maintainer contact is through the GitHub repository.
 
 ### Communication Channels
 
-- **GitHub**: [colony-simulator/colony](https://github.com/colony-simulator/colony)
-- **Discord**: [Join our community](https://discord.gg/colony-simulator)
-- **Email**: [contact@colony-simulator.com](mailto:contact@colony-simulator.com)
+- **GitHub**: [sempervent/colony](https://github.com/sempervent/colony)
+- **Issues**: [https://github.com/sempervent/colony/issues](https://github.com/sempervent/colony/issues)
 
 ---
 

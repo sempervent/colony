@@ -1,5 +1,8 @@
 # Knowledge Base: Performance Tuning
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 This article provides comprehensive guidance on performance tuning for the Colony Simulator, covering optimization strategies, monitoring techniques, and best practices.
 
 ## Overview

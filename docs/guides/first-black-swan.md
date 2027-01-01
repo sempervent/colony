@@ -1,5 +1,8 @@
 # Guide: Survive Your First Black Swan
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 Black Swan events are rare, high-impact events that can drastically alter your colony's state. This guide will help you understand, prepare for, and survive your first Black Swan event.
 
 ## What is a Black Swan?

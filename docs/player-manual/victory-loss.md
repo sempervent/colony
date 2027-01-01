@@ -1,5 +1,8 @@
 # Player Manual: Victory & Loss
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 Understand the conditions that lead to victory or defeat in the Colony Simulator.
 
 ## 🏆 Victory Conditions

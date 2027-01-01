@@ -1,5 +1,8 @@
 # Modding: WASM Operations
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 WebAssembly (WASM) operations provide high-performance, sandboxed execution for custom pipeline operations. This guide explains how to create, implement, and integrate WASM operations into the Colony Simulator.
 
 ## Overview

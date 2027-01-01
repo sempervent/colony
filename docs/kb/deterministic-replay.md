@@ -1,5 +1,8 @@
 # Knowledge Base: Deterministic Replay
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and limitations](../status.md) and [Getting started](../getting-started.md) for commands that were executed against the current tree.
+
 This article provides comprehensive guidance on deterministic replay in the Colony Simulator, covering how it works, how to use it, and how to ensure deterministic behavior.
 
 ## Overview
