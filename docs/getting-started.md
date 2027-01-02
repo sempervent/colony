@@ -14,9 +14,9 @@ listed separately.
   `libasound2-dev`, `libudev-dev`, and `liblua5.4-dev`.
 - Linux `winit` needs a windowing backend. The workspace Bevy dependency
   enables the `x11` feature because `bevy_winit` builds `winit` with default
-  features off. `x11-dl` loads X11 at runtime; the 2027-01-01 Docker compile
-  of `cargo test -p colony-headless --test e2e_integration --no-run` succeeded
-  with the same Ubuntu packages listed above.
+  features off. The `x11` backend loads X11 at runtime; the 2027-01-01 Docker
+  compile of `cargo test -p colony-headless --test e2e_integration --no-run`
+  succeeded with the same Ubuntu packages listed above.
 
 The 2027-01-01 follow-up build on macOS succeeded without a Homebrew Lua
 `PKG_CONFIG_PATH`. Linux compile logs first failed on `alsa.pc`, then on

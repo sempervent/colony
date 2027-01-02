@@ -129,15 +129,19 @@ inside the game.
   not already serving.
 - Linux `cargo test -p colony-headless --test e2e_integration --no-run`
   compiled in Docker after the workspace Bevy dependency enabled `x11`.
-  `cargo bench --workspace --all-features -- --test` also compiled and ran
-  the updated `colony_benchmarks` cases in that Linux container.
+  `cargo bench --workspace --all-features` compiled and ran the updated
+  `colony_benchmarks` cases on the macOS verification host.
 - `.github/workflows/verify.yml` describes a large matrix (fmt, clippy `-D
   warnings`, multi-OS build, cargo-audit, cargo-deny, e2e). `deny.toml` is
   present for cargo-deny. `/metrics/summary` still includes canned metric
   fields alongside a `colony.power_draw_kw` value.
 - Local `cargo audit` reported 0 vulnerabilities and 16 allowed warnings.
-  Local `cargo deny check` failed on `RUSTSEC-2026-0543` because `chrono`
-  0.4 is unmaintained and has no patched release.
+  `chrono` 0.4 remains unmaintained (`RUSTSEC-2026-0543`) and has no patched
+  release. Replacing it would be a cross-crate rewrite, and `time` / `jiff`
+  are not already in the graph. cargo-deny 0.22 treats unmaintained as a
+  scope rather than a warn level, so Security Audit runs
+  `cargo deny check -W unmaintained`. Unmaintained advisories warn.
+  Vulnerability and yanked checks stay denied.
 - Historical changelog entries for `0.9.0-rc1` describe coverage, SBOM, and
   release packaging. No matching GitHub Release exists.
 
