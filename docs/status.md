@@ -5,9 +5,9 @@ workers and resources interact in `colony-core`, and which published behaviors
 are stubs or design notes.
 
 Verification date: 2027-01-01. Host for command checks: macOS with Rust 1.99.1.
-Pages URL `https://sempervent.github.io/colony/` returned GitHub 404 before this
-documentation change; live publication depends on the Pages workflow after merge
-to `main`.
+On that date, after the documentation workflow deployed from `main`,
+`https://sempervent.github.io/colony/`, `/getting-started/`, `/status/`, and
+the sitemap returned HTTP 200. Replay playback remains unverified.
 
 ## Worker and resource dynamics
 
