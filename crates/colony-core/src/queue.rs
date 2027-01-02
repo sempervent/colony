@@ -1,6 +1,6 @@
+use super::Job;
 use bevy::prelude::*;
 use serde::{Deserialize, Serialize};
-use super::Job;
 
 #[derive(Clone, Debug, Serialize, Deserialize)]
 pub struct EnqueuedJob {
@@ -32,16 +32,25 @@ impl JobQueue {
 
     pub fn push(&mut self, job: Job, tick: u64) {
         let enqueued = EnqueuedJob::new(job, tick);
-        
+
         // Simple classification based on operations
-        let has_gpu_ops = enqueued.job.pipeline.ops.iter().any(|op| {
-            matches!(op, super::Op::Yolo | super::Op::Fft)
-        });
-        
+        let has_gpu_ops = enqueued
+            .job
+            .pipeline
+            .ops
+            .iter()
+            .any(|op| matches!(op, super::Op::Yolo | super::Op::Fft));
+
         let has_io_ops = enqueued.job.pipeline.ops.iter().any(|op| {
-            matches!(op, super::Op::UdpDemux | super::Op::HttpParse | super::Op::CanParse | super::Op::TcpSessionize)
+            matches!(
+                op,
+                super::Op::UdpDemux
+                    | super::Op::HttpParse
+                    | super::Op::CanParse
+                    | super::Op::TcpSessionize
+            )
         });
-        
+
         if has_gpu_ops {
             self.gpu.push(enqueued);
         } else if has_io_ops {
@@ -107,19 +116,19 @@ pub fn average_starvation(queue: &[EnqueuedJob], now_tick: u64, max_window: u64)
     if queue.is_empty() {
         return 0.0;
     }
-    
+
     let total_starvation: f32 = queue
         .iter()
         .map(|enq_job| starvation(now_tick, enq_job.enq_tick, max_window))
         .sum();
-    
+
     total_starvation / queue.len() as f32
 }
 
 #[cfg(test)]
 mod tests {
+    use super::super::{Op, Pipeline, QoS};
     use super::*;
-    use super::super::{Pipeline, Op, QoS};
 
     fn create_test_job(id: u64) -> Job {
         Job {
@@ -138,11 +147,11 @@ mod tests {
     fn test_job_queue_push_pop() {
         let mut queue = JobQueue::new();
         let job = create_test_job(1);
-        
+
         queue.push(job, 100);
         assert_eq!(queue.len(), 1);
         assert!(!queue.is_empty());
-        
+
         let enqueued = queue.pop_cpu().unwrap();
         assert_eq!(enqueued.job.id, 1);
         assert_eq!(enqueued.enq_tick, 100);
@@ -153,13 +162,13 @@ mod tests {
     fn test_starvation_calculation() {
         // No starvation
         assert_eq!(starvation(100, 100, 1000), 0.0);
-        
+
         // Half starvation
         assert_eq!(starvation(600, 100, 1000), 0.5);
-        
+
         // Full starvation
         assert_eq!(starvation(1100, 100, 1000), 1.0);
-        
+
         // Beyond max window (clamped)
         assert_eq!(starvation(2000, 100, 1000), 1.0);
     }
@@ -170,10 +179,10 @@ mod tests {
         queue.push(create_test_job(1), 100);
         queue.push(create_test_job(2), 200);
         queue.push(create_test_job(3), 300);
-        
+
         let avg = average_starvation(&queue.cpu, 500, 1000);
         // Job 1: (500-100)/1000 = 0.4
-        // Job 2: (500-200)/1000 = 0.3  
+        // Job 2: (500-200)/1000 = 0.3
         // Job 3: (500-300)/1000 = 0.2
         // Average: (0.4 + 0.3 + 0.2) / 3 = 0.3
         assert!((avg - 0.3).abs() < 0.01);

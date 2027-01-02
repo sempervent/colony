@@ -2,9 +2,15 @@
 name = "colony-mod"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 
 [dependencies]
 toml = { workspace = true }
 serde = { workspace = true }
 thiserror = { workspace = true }
 colony-core = { path = "../colony-core" }
+
+[features]
+desktop = []
+can_real = []
+modbus_real = []

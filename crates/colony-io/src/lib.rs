@@ -1,10 +1,11 @@
+pub mod clock;
 pub mod parsers;
 pub mod simulators;
 // pub mod packets; // Removed - was causing conflicts
-pub mod udp_sim;
-pub mod http_sim;
-pub mod http_parse;
 pub mod can_mod;
+pub mod http_parse;
+pub mod http_sim;
+pub mod udp_sim;
 
 #[cfg(test)]
 mod tests;
@@ -12,10 +13,12 @@ mod tests;
 pub use parsers::*;
 pub use simulators::*;
 // pub use packets::*; // Removed - was causing conflicts
-pub use udp_sim::UdpSimulator;
-pub use http_sim::HttpSimulator;
+pub use can_mod::{
+    run_can_sim, run_modbus_sim, CanPacket, CanSimConfig, ModbusPdu, ModbusSimConfig,
+};
 pub use http_parse::HttpParser;
-pub use can_mod::{CanSimConfig, ModbusSimConfig, CanPacket, ModbusPdu, run_can_sim, run_modbus_sim};
+pub use http_sim::HttpSimulator;
+pub use udp_sim::UdpSimulator;
 
 use bytes::Bytes;
 use serde::{Deserialize, Serialize};
@@ -23,10 +26,10 @@ use tokio::sync::mpsc;
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IoSimulatorConfig {
-    pub rate_hz: f32,      // mean packets per second
-    pub jitter_ms: u16,    // scheduling jitter
-    pub burstiness: f32,   // 0..1, how clumpy
-    pub loss: f32,         // 0..1
+    pub rate_hz: f32,    // mean packets per second
+    pub jitter_ms: u16,  // scheduling jitter
+    pub burstiness: f32, // 0..1, how clumpy
+    pub loss: f32,       // 0..1
     pub payload_bytes: usize,
     pub http_paths: Vec<String>, // for HTTP sim
 }
@@ -46,9 +49,23 @@ impl Default for IoSimulatorConfig {
 
 #[derive(Debug, Clone)]
 pub enum IoPacket {
-    Udp { ts_ns: u64, src: std::net::SocketAddr, data: Bytes },
-    HttpReq { ts_ns: u64, path: String, headers: Vec<(String, String)>, body: Bytes },
-    HttpResp { ts_ns: u64, code: u16, headers: Vec<(String, String)>, body: Bytes },
+    Udp {
+        ts_ns: u64,
+        src: std::net::SocketAddr,
+        data: Bytes,
+    },
+    HttpReq {
+        ts_ns: u64,
+        path: String,
+        headers: Vec<(String, String)>,
+        body: Bytes,
+    },
+    HttpResp {
+        ts_ns: u64,
+        code: u16,
+        headers: Vec<(String, String)>,
+        body: Bytes,
+    },
 }
 
 // Output to the ECS op executor
@@ -78,7 +95,7 @@ pub async fn run_udp_sim(
 
     loop {
         interval.tick().await;
-        
+
         // Simulate packet loss
         if rand::random::<f32>() < cfg.loss {
             continue;
@@ -86,7 +103,7 @@ pub async fn run_udp_sim(
 
         // Create a simulated UDP packet
         let packet = IoPacket::Udp {
-            ts_ns: chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0) as u64,
+            ts_ns: clock::unix_nanos_now(),
             src: "127.0.0.1:1234".parse().unwrap(),
             data: Bytes::from(vec![
                 0x45, 0x00, 0x00, 0x20, // IP header
@@ -121,15 +138,15 @@ pub async fn parse_udp(
     tx: mpsc::Sender<IoPacket>,
 ) -> Result<(), Box<dyn std::error::Error + Send + Sync>> {
     let mut buf = [0u8; 1024];
-    
+
     loop {
         let (len, _addr) = rx.recv_from(&mut buf).await?;
         let packet = IoPacket::Udp {
-            ts_ns: chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0) as u64,
+            ts_ns: clock::unix_nanos_now(),
             src: "127.0.0.1:1234".parse().unwrap(),
             data: Bytes::from(buf[..len].to_vec()),
         };
-        
+
         if tx.send(packet).await.is_err() {
             break Ok(());
         }

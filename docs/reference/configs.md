@@ -1,10 +1,18 @@
 # Reference: Configuration Files
 
-This document provides comprehensive reference for all configuration files used in the Asynchronous Colony Simulator.
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
+
+This document provides comprehensive reference for all configuration files used
+in the Asynchronous Colony Simulator.
 
 ## Overview
 
-The colony simulator uses a hierarchical configuration system based on TOML files. Configuration is loaded from multiple sources with the following precedence (highest to lowest):
+The colony simulator uses a hierarchical configuration system based on TOML
+files. Configuration is loaded from multiple sources with the following
+precedence (highest to lowest):
 
 1. Command-line arguments
 2. Environment variables
@@ -487,7 +495,8 @@ capabilities = [
 
 ## Environment Variables
 
-Configuration can be overridden using environment variables with the `COLONY_` prefix:
+Configuration can be overridden using environment variables with the `COLONY_`
+prefix:
 
 ```bash
 # Override configuration values
@@ -514,7 +523,9 @@ colony-headless --config headless.port=9090 --config mods.enable_hot_reload=fals
 
 ## Configuration Validation
 
-All configuration files are validated on startup. Invalid configurations will cause the application to exit with an error message indicating the specific validation failure.
+All configuration files are validated on startup. Invalid configurations will
+cause the application to exit with an error message indicating the specific
+validation failure.
 
 ### Validation Rules
 
@@ -527,9 +538,11 @@ All configuration files are validated on startup. Invalid configurations will ca
 ### Error Reporting
 
 Configuration errors are reported with:
+
 - File name and line number
 - Field name and current value
 - Expected value or constraint
 - Suggested fix
 
-This comprehensive configuration system provides flexibility while maintaining consistency and validation across all components of the colony simulator.
+This comprehensive configuration system provides flexibility while maintaining
+consistency and validation across all components of the colony simulator.

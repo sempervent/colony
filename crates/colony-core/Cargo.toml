@@ -2,12 +2,12 @@
 name = "colony-core"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 
 [dependencies]
 bevy = { workspace = true }
 serde = { workspace = true }
 serde_json = "1.0"
-chrono = { workspace = true }
 rand = { workspace = true }
 rand_pcg = "0.3"
 uuid = { workspace = true }
@@ -16,17 +16,20 @@ toml = { workspace = true }
 anyhow = "1.0"
 colony-modsdk = { path = "../colony-modsdk" }
 colony-io = { path = "../colony-io" }
-wasmtime = "15.0"
-mlua = { version = "0.9", features = ["lua54", "send"] }
+wasmtime = "36.0.25"
+mlua = { version = "0.9", features = ["lua54", "send", "vendored"] }
 notify = "6.0"
 tokio = { version = "1.0", features = ["full"] }
-reqwest = { version = "0.11", features = ["json"] }
+reqwest = { version = "0.12", features = ["json"] }
 walkdir = "2.3"
 proptest = "1.0"
 quickcheck = "1.0"
 criterion = { version = "0.5", features = ["html_reports"] }
 
 [dev-dependencies]
+anyhow = "1.0"
+bevy = { workspace = true }
+colony-modsdk = { path = "../colony-modsdk" }
 proptest = "1.0"
 quickcheck = "1.0"
 criterion = { version = "0.5", features = ["html_reports"] }
@@ -34,3 +37,8 @@ criterion = { version = "0.5", features = ["html_reports"] }
 [[bench]]
 name = "colony_benchmarks"
 harness = false
+
+[features]
+desktop = []
+can_real = []
+modbus_real = []

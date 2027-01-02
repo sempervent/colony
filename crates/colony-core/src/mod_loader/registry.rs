@@ -1,8 +1,8 @@
+use anyhow::Result;
 use bevy::prelude::*;
 use colony_modsdk::ModManifest;
 use std::collections::HashMap;
 use std::path::PathBuf;
-use anyhow::Result;
 
 #[derive(Resource)]
 pub struct ModLoader {
@@ -41,7 +41,7 @@ impl ModLoader {
         Ok(())
     }
 
-    pub fn load_mod(&mut self, mod_id: &str) -> Result<()> {
+    pub fn load_mod(&mut self, _mod_id: &str) -> Result<()> {
         // Load a specific mod by ID
         // This would involve loading the manifest, validating it, and registering it
         Ok(())
@@ -76,9 +76,7 @@ impl ModLoader {
     }
 }
 
-pub fn initialize_mod_loader_system(
-    mut mod_loader: ResMut<ModLoader>,
-) {
+pub fn initialize_mod_loader_system(_mod_loader: ResMut<ModLoader>) {
     // Initialize the mod loader
     // This would scan for mods and load them
 }

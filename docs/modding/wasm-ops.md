@@ -1,13 +1,21 @@
 # Modding: WASM Operations
 
-WebAssembly (WASM) operations provide high-performance, sandboxed execution for custom pipeline operations. This guide explains how to create, implement, and integrate WASM operations into the Colony Simulator.
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
+
+WebAssembly (WASM) operations provide high-performance, sandboxed execution for
+custom pipeline operations. This guide explains how to create, implement, and
+integrate WASM operations into the Colony Simulator.
 
 ## Overview
 
 WASM operations offer:
 
 - **High Performance**: Near-native performance for compute-intensive tasks
-- **Sandboxed Execution**: Secure execution environment with strict resource limits
+- **Sandboxed Execution**: Secure execution environment with strict resource
+  limits
 - **Cross-Platform**: Runs on any platform that supports WebAssembly
 - **Type Safety**: Strong typing and memory safety
 - **Deterministic**: Deterministic execution for reproducible simulations
@@ -703,4 +711,5 @@ impl MyWasmOp {
 
 ---
 
-**WASM operations provide powerful, high-performance capabilities for the Colony Simulator. Understanding these concepts is key to creating effective mods.** 🏭⚡
+**WASM operations provide powerful, high-performance capabilities for the Colony
+Simulator. Understanding these concepts is key to creating effective mods.** 🏭⚡

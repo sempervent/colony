@@ -1,6 +1,13 @@
 # Modding: Capabilities
 
-The capabilities system provides fine-grained access control for mods, ensuring security while allowing necessary functionality. This guide explains how capabilities work, how to request them, and how to use them safely.
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
+
+The capabilities system provides fine-grained access control for mods, ensuring
+security while allowing necessary functionality. This guide explains how
+capabilities work, how to request them, and how to use them safely.
 
 ## Overview
 
@@ -796,4 +803,6 @@ impl SecurityValidator {
 
 ---
 
-**The capabilities system provides essential security and access control for the Colony Simulator. Understanding these concepts is key to creating secure and effective mods.** 🏭🔒
+**The capabilities system provides essential security and access control for the
+Colony Simulator. Understanding these concepts is key to creating secure and
+effective mods.** 🏭🔒

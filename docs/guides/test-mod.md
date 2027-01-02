@@ -1,6 +1,12 @@
 # Guide: How to Test a Mod
 
-This guide will walk you through the complete process of testing a mod for the Colony Simulator, from unit tests to integration tests and performance testing.
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
+
+This guide will walk you through the complete process of testing a mod for the
+Colony Simulator, from unit tests to integration tests and performance testing.
 
 ## Overview
 
@@ -30,7 +36,7 @@ let mut mod_loader = create_test_mod_loader();
 
 ### Test Structure
 
-```
+```text
 tests/
 ├── unit_tests.rs          # Unit tests
 ├── integration_tests.rs   # Integration tests
@@ -776,7 +782,7 @@ strict_mode = true
 }
 ```
 
-### Test Configuration
+### Test Configuration (Test Fixtures)
 
 ```toml
 # tests/fixtures/test_config.toml
@@ -849,7 +855,8 @@ Testing a mod thoroughly involves multiple levels of testing:
 5. **Security Tests**: Test security and sandboxing
 6. **Compatibility Tests**: Test compatibility with different environments
 
-By following these testing practices and using the Colony Mod SDK testing tools, you can ensure your mod is reliable, performant, and secure.
+By following these testing practices and using the Colony Mod SDK testing tools,
+you can ensure your mod is reliable, performant, and secure.
 
 ---
 

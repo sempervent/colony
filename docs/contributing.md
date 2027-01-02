@@ -1,6 +1,12 @@
 # Contributing to Colony Simulator
 
-Thank you for your interest in contributing to the Colony Simulator! This guide will help you get started with contributing to the project.
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and
+    limitations](status.md) and [Getting started](getting-started.md) for
+    commands that were executed against the current tree.
+
+Thank you for your interest in contributing to the Colony Simulator! This guide
+will help you get started with contributing to the project.
 
 ## 🤝 How to Contribute
 
@@ -36,7 +42,7 @@ We welcome various types of contributions:
 
 ```bash
 # Clone the repository
-git clone https://github.com/colony-simulator/colony.git
+git clone https://github.com/sempervent/colony.git
 cd colony
 
 # Install development dependencies
@@ -57,7 +63,7 @@ make fmt
 
 ### Project Structure
 
-```
+```text
 colony/
 ├── crates/                 # Rust crates
 │   ├── colony-core/       # Core simulation engine
@@ -88,7 +94,7 @@ Use descriptive branch names:
 
 Follow conventional commit format:
 
-```
+```text
 type(scope): description
 
 [optional body]
@@ -97,6 +103,7 @@ type(scope): description
 ```
 
 #### Types
+
 - `feat`: New features
 - `fix`: Bug fixes
 - `docs`: Documentation changes
@@ -106,7 +113,8 @@ type(scope): description
 - `chore`: Build process or auxiliary tool changes
 
 #### Examples
-```
+
+```text
 feat(core): add thermal throttling system
 fix(desktop): resolve UI rendering issue
 docs(api): update WASM ABI documentation
@@ -152,18 +160,21 @@ Brief description of the changes
 ### Test Types
 
 #### Unit Tests
+
 - Test individual functions and methods
 - Use `#[cfg(test)]` modules
 - Aim for high test coverage
 - Test edge cases and error conditions
 
 #### Integration Tests
+
 - Test component interactions
 - Use `tests/` directory
 - Test complete workflows
 - Verify API contracts
 
 #### End-to-End Tests
+
 - Test complete user workflows
 - Use headless server for API testing
 - Test mod functionality
@@ -420,16 +431,15 @@ We follow the [Contributor Covenant](https://www.contributor-covenant.org/):
 
 ### Maintainers
 
-- **Project Lead**: [Your Name] - [email@example.com]
-- **Technical Lead**: [Technical Lead Name] - [tech@example.com]
-- **Community Manager**: [Community Manager Name] - [community@example.com]
+Maintainer contact is through the GitHub repository.
 
 ### Communication Channels
 
-- **GitHub**: [colony-simulator/colony](https://github.com/colony-simulator/colony)
-- **Discord**: [Join our community](https://discord.gg/colony-simulator)
-- **Email**: [contact@colony-simulator.com](mailto:contact@colony-simulator.com)
+- **GitHub**: [sempervent/colony](https://github.com/sempervent/colony)
+- **Issues**:
+  [https://github.com/sempervent/colony/issues](https://github.com/sempervent/colony/issues)
 
 ---
 
-**Thank you for contributing to the Colony Simulator! Together, we're building something amazing.** 🏭✨
+**Thank you for contributing to the Colony Simulator! Together, we're building
+something amazing.** 🏭✨

@@ -16,21 +16,20 @@ pub struct SimpleTextUiPlugin;
 impl Plugin for SimpleTextUiPlugin {
     fn build(&self, app: &mut App) {
         app.init_state::<AppState>()
-           .add_systems(Startup, setup_ui)
-           .add_systems(Update, (
-               update_ui_text,
-               handle_keyboard_input,
-           ));
+            .add_systems(Startup, setup_ui)
+            .add_systems(Update, (update_ui_text, handle_keyboard_input));
     }
 }
 
 fn setup_ui(mut commands: Commands) {
     // Spawn camera
-    commands.spawn(Camera2d::default());
-    
+    commands.spawn(Camera2d);
+
     // Spawn UI text
     commands.spawn((
-        Text2d::new("Compute Colony - Press SPACE to start, S to stop simulators, M for maintenance"),
+        Text2d::new(
+            "Compute Colony - Press SPACE to start, S to stop simulators, M for maintenance",
+        ),
         UiText,
     ));
 }

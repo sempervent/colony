@@ -1,12 +1,12 @@
+use super::{Job, Worker, Workyard};
 use bevy::prelude::*;
-use serde::{Serialize, Deserialize};
-use super::{Job, Workyard, Worker};
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
-pub enum SchedPolicy { 
-    Fcfs, 
-    Sjf, 
-    Edf 
+pub enum SchedPolicy {
+    Fcfs,
+    Sjf,
+    Edf,
 }
 
 impl std::fmt::Display for SchedPolicy {
@@ -20,7 +20,12 @@ impl std::fmt::Display for SchedPolicy {
 }
 
 pub trait Scheduler: Send + Sync {
-    fn pick(&self, yard: &Workyard, queue: &[Job], workers: &[(Entity, &Worker)]) -> Vec<(Entity, Job)>;
+    fn pick(
+        &self,
+        yard: &Workyard,
+        queue: &[Job],
+        workers: &[(Entity, &Worker)],
+    ) -> Vec<(Entity, Job)>;
     fn name(&self) -> &'static str;
 }
 
@@ -31,27 +36,31 @@ pub struct Edf;
 impl Scheduler for Fcfs {
     fn pick(&self, _y: &Workyard, q: &[Job], w: &[(Entity, &Worker)]) -> Vec<(Entity, Job)> {
         let mut out = Vec::new();
-        for ((we, _), j) in w.iter().zip(q.iter()) { 
-            out.push((*we, j.clone())); 
+        for ((we, _), j) in w.iter().zip(q.iter()) {
+            out.push((*we, j.clone()));
         }
         out
     }
-    
-    fn name(&self) -> &'static str { "FCFS" }
+
+    fn name(&self) -> &'static str {
+        "FCFS"
+    }
 }
 
 impl Scheduler for Sjf {
     fn pick(&self, _y: &Workyard, q: &[Job], w: &[(Entity, &Worker)]) -> Vec<(Entity, Job)> {
         let mut jobs = q.to_vec();
-        jobs.sort_by_key(|j| j.pipeline.ops.iter().map(|op| op.cost_ms() as u32).sum::<u32>());
+        jobs.sort_by_key(|j| j.pipeline.ops.iter().map(|op| op.cost_ms()).sum::<u32>());
         let mut out = Vec::new();
-        for ((we, _), j) in w.iter().zip(jobs.into_iter()) { 
-            out.push((*we, j)); 
+        for ((we, _), j) in w.iter().zip(jobs) {
+            out.push((*we, j));
         }
         out
     }
-    
-    fn name(&self) -> &'static str { "SJF" }
+
+    fn name(&self) -> &'static str {
+        "SJF"
+    }
 }
 
 impl Scheduler for Edf {
@@ -59,23 +68,27 @@ impl Scheduler for Edf {
         let mut jobs = q.to_vec();
         jobs.sort_by_key(|j| j.deadline_ms);
         let mut out = Vec::new();
-        for ((we, _), j) in w.iter().zip(jobs.into_iter()) { 
-            out.push((*we, j)); 
+        for ((we, _), j) in w.iter().zip(jobs) {
+            out.push((*we, j));
         }
         out
     }
-    
-    fn name(&self) -> &'static str { "EDF" }
+
+    fn name(&self) -> &'static str {
+        "EDF"
+    }
 }
 
 #[derive(Resource, Debug, Clone, Serialize, Deserialize)]
-pub struct ActiveScheduler { 
-    pub policy: SchedPolicy 
+pub struct ActiveScheduler {
+    pub policy: SchedPolicy,
 }
 
 impl Default for ActiveScheduler {
     fn default() -> Self {
-        Self { policy: SchedPolicy::Fcfs }
+        Self {
+            policy: SchedPolicy::Fcfs,
+        }
     }
 }
 
@@ -87,19 +100,25 @@ impl ActiveScheduler {
             SchedPolicy::Edf => Box::new(Edf),
         }
     }
-    
+
     pub fn new_fcfs() -> Self {
-        Self { policy: SchedPolicy::Fcfs }
+        Self {
+            policy: SchedPolicy::Fcfs,
+        }
     }
-    
+
     pub fn new_sjf() -> Self {
-        Self { policy: SchedPolicy::Sjf }
+        Self {
+            policy: SchedPolicy::Sjf,
+        }
     }
-    
+
     pub fn new_edf() -> Self {
-        Self { policy: SchedPolicy::Edf }
+        Self {
+            policy: SchedPolicy::Edf,
+        }
     }
-    
+
     pub fn get_name(&self) -> &'static str {
         match self.policy {
             SchedPolicy::Fcfs => "FCFS",
@@ -112,13 +131,19 @@ impl ActiveScheduler {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use super::super::{Pipeline, QoS};
+    use crate::{Op, Pipeline, QoS, RetryPolicy, WorkClass, WorkerState, WorkyardKind};
 
     fn create_test_job(id: u64, cost_ms: u32, deadline_ms: u64) -> Job {
+        let ops = match cost_ms {
+            1 => vec![Op::Crc],
+            3 => vec![Op::Kalman],
+            5 => vec![Op::UdpDemux, Op::Kalman],
+            _ => vec![Op::Decode],
+        };
         Job {
             id,
             pipeline: Pipeline {
-                ops: vec![Op::Decode], // Simple op for testing
+                ops,
                 mutation_tag: None,
             },
             qos: QoS::Balanced,
@@ -155,20 +180,22 @@ mod tests {
             bandwidth_share: 0.1,
             isolation_domain: 0,
         };
-        
+
         let jobs = vec![
             create_test_job(1, 5, 100),
             create_test_job(2, 1, 50),
             create_test_job(3, 3, 200),
         ];
-        
+
+        let worker1 = create_test_worker(1);
+        let worker2 = create_test_worker(2);
         let workers = vec![
-            (Entity::from_raw(1), &create_test_worker(1)),
-            (Entity::from_raw(2), &create_test_worker(2)),
+            (Entity::from_raw(1), &worker1),
+            (Entity::from_raw(2), &worker2),
         ];
-        
+
         let picks = fcfs.pick(&yard, &jobs, &workers);
-        
+
         // FCFS should preserve original order
         assert_eq!(picks[0].1.id, 1);
         assert_eq!(picks[1].1.id, 2);
@@ -186,20 +213,22 @@ mod tests {
             bandwidth_share: 0.1,
             isolation_domain: 0,
         };
-        
+
         let jobs = vec![
             create_test_job(1, 5, 100),
             create_test_job(2, 1, 50),
             create_test_job(3, 3, 200),
         ];
-        
+
+        let worker1 = create_test_worker(1);
+        let worker2 = create_test_worker(2);
         let workers = vec![
-            (Entity::from_raw(1), &create_test_worker(1)),
-            (Entity::from_raw(2), &create_test_worker(2)),
+            (Entity::from_raw(1), &worker1),
+            (Entity::from_raw(2), &worker2),
         ];
-        
+
         let picks = sjf.pick(&yard, &jobs, &workers);
-        
+
         // SJF should sort by cost (1, 3, 5)
         assert_eq!(picks[0].1.id, 2); // cost 1
         assert_eq!(picks[1].1.id, 3); // cost 3
@@ -217,20 +246,22 @@ mod tests {
             bandwidth_share: 0.1,
             isolation_domain: 0,
         };
-        
+
         let jobs = vec![
             create_test_job(1, 5, 100),
             create_test_job(2, 1, 50),
             create_test_job(3, 3, 200),
         ];
-        
+
+        let worker1 = create_test_worker(1);
+        let worker2 = create_test_worker(2);
         let workers = vec![
-            (Entity::from_raw(1), &create_test_worker(1)),
-            (Entity::from_raw(2), &create_test_worker(2)),
+            (Entity::from_raw(1), &worker1),
+            (Entity::from_raw(2), &worker2),
         ];
-        
+
         let picks = edf.pick(&yard, &jobs, &workers);
-        
+
         // EDF should sort by deadline (50, 100, 200)
         assert_eq!(picks[0].1.id, 2); // deadline 50
         assert_eq!(picks[1].1.id, 1); // deadline 100

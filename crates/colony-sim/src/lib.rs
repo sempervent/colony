@@ -1,12 +1,12 @@
 pub mod black_swan;
-pub mod thermal;
 pub mod corruption;
+pub mod thermal;
 
 pub use black_swan::*;
-pub use thermal::*;
 pub use corruption::*;
+pub use thermal::*;
 
-use colony_core::{Worker, Workyard, Colony};
+use colony_core::{Colony, Worker, Workyard};
 use rand::Rng;
 
 pub fn thermal_throttle(heat: f32, cap: f32) -> f32 {
@@ -34,9 +34,15 @@ pub fn bandwidth_factor(bandwidth_util: f32) -> f32 {
 
 pub fn skill_mult(worker: &Worker, op: &colony_core::Op) -> f32 {
     match op {
-        colony_core::Op::Decode | colony_core::Op::Fft | colony_core::Op::Kalman => worker.skill_cpu,
+        colony_core::Op::Decode | colony_core::Op::Fft | colony_core::Op::Kalman => {
+            worker.skill_cpu
+        }
         colony_core::Op::Yolo => worker.skill_gpu,
-        colony_core::Op::UdpDemux | colony_core::Op::TcpSessionize | colony_core::Op::HttpParse | colony_core::Op::CanParse | colony_core::Op::ModbusMap => worker.skill_io,
+        colony_core::Op::UdpDemux
+        | colony_core::Op::TcpSessionize
+        | colony_core::Op::HttpParse
+        | colony_core::Op::CanParse
+        | colony_core::Op::ModbusMap => worker.skill_io,
         colony_core::Op::Crc => (worker.skill_cpu + worker.skill_io) / 2.0,
         colony_core::Op::Export | colony_core::Op::HttpExport => worker.skill_io,
         colony_core::Op::MaintenanceCool => worker.skill_cpu,
@@ -64,17 +70,21 @@ pub fn base_speed(op: &colony_core::Op) -> f32 {
         colony_core::Op::GpuPreprocess => 0.4,
         colony_core::Op::GpuExport => 0.6,
         colony_core::Op::DynamicWasm { .. } => 1.0, // Default speed for dynamic WASM ops
-        colony_core::Op::DynamicLua { .. } => 1.2, // Default speed for dynamic Lua ops
+        colony_core::Op::DynamicLua { .. } => 1.2,  // Default speed for dynamic Lua ops
     }
 }
 
-pub fn roll_fault(env: &SimulationEnv, worker: &Worker, op: &colony_core::Op) -> bool {
+pub fn roll_fault(env: &SimulationEnv, worker: &Worker, _op: &colony_core::Op) -> bool {
     let mut rng = rand::thread_rng();
     let base_fault_rate = 0.001; // 0.1% base fault rate
     let corruption_mult = 1.0 + env.corruption_field * 2.0;
-    let thermal_mult = if env.heat > env.heat_cap * 0.8 { 2.0 } else { 1.0 };
+    let thermal_mult = if env.heat > env.heat_cap * 0.8 {
+        2.0
+    } else {
+        1.0
+    };
     let worker_mult = 1.0 - worker.discipline * 0.5;
-    
+
     let fault_rate = base_fault_rate * corruption_mult * thermal_mult * worker_mult;
     rng.gen::<f32>() < fault_rate
 }

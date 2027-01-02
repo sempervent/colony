@@ -7,7 +7,8 @@
    - App states (MainMenu, InGame, Paused)
    - UI intent system for proper data flow
    - UI snapshot resources for efficient display
-   - Multiple panels: Dashboard, Pipelines, Workers, Yards, I/O, GPU, Scheduler, Corruption, Events, Research, Mods, Replay
+   - Multiple panels: Dashboard, Pipelines, Workers, Yards, I/O, GPU, Scheduler,
+     Corruption, Events, Research, Mods, Replay
 
 3. **Implemented proper data flow**:
    - UI reads from ECS snapshots
@@ -56,4 +57,5 @@
 5. Add tooltips and help text
 6. Performance optimization
 
-The UI system is now ready and should provide a comprehensive interface for controlling the colony simulation.
+The UI system is now ready and should provide a comprehensive interface for
+controlling the colony simulation.

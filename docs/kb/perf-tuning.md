@@ -1,12 +1,20 @@
 # Knowledge Base: Performance Tuning
 
-This article provides comprehensive guidance on performance tuning for the Colony Simulator, covering optimization strategies, monitoring techniques, and best practices.
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
+
+This article provides comprehensive guidance on performance tuning for the
+Colony Simulator, covering optimization strategies, monitoring techniques, and
+best practices.
 
 ## Overview
 
 Performance tuning in the Colony Simulator involves optimizing:
 
-- **Simulation Performance**: Tick rate, system efficiency, and resource utilization
+- **Simulation Performance**: Tick rate, system efficiency, and resource
+  utilization
 - **Mod Performance**: WASM operations, Lua scripts, and mod efficiency
 - **System Performance**: Memory usage, CPU utilization, and I/O efficiency
 - **Network Performance**: Bandwidth utilization and latency optimization
@@ -274,7 +282,7 @@ impl CpuOptimizer {
 }
 ```
 
-### Memory Optimization
+### Memory Optimization (System Performance)
 
 Optimize memory usage:
 
@@ -697,8 +705,10 @@ Performance tuning is an ongoing process that requires:
 - **Validation**: Validation of optimization effectiveness
 - **Monitoring**: Continuous performance monitoring
 
-By following these guidelines and best practices, you can achieve optimal performance in the Colony Simulator.
+By following these guidelines and best practices, you can achieve optimal
+performance in the Colony Simulator.
 
 ---
 
-**Performance tuning is essential for creating efficient, responsive simulations.** 🏭⚡
+**Performance tuning is essential for creating efficient, responsive
+simulations.** 🏭⚡

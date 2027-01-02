@@ -1,5 +1,5 @@
 use bevy::prelude::*;
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 // HashMap import removed - not used in this file
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -14,11 +14,11 @@ pub struct TechNode {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub enum TechGrant {
-    Tunable { key: String, mult: f32 },                // e.g., "thermal_min_throttle", 1.05
-    UnlockOp { op: String },                           // e.g., "Adjudicator"
+    Tunable { key: String, mult: f32 }, // e.g., "thermal_min_throttle", 1.05
+    UnlockOp { op: String },            // e.g., "Adjudicator"
     UnlockRitual { ritual_id: String },
-    SchedulerBias { policy: String, weight: f32 },     // EDF tweak
-    Sensor { metric: String },                         // makes metric visible; required for dispelling illusions
+    SchedulerBias { policy: String, weight: f32 }, // EDF tweak
+    Sensor { metric: String }, // makes metric visible; required for dispelling illusions
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -26,15 +26,15 @@ pub struct RitualDef {
     pub id: String,
     pub name: String,
     pub time_ms: u64,
-    pub parts: u32,            // consume inventory
-    pub effects: Vec<String>,  // e.g., "clear:DebtPowerMult", "reduce:corruption=0.1", "reimage:domain=1"
+    pub parts: u32,           // consume inventory
+    pub effects: Vec<String>, // e.g., "clear:DebtPowerMult", "reduce:corruption=0.1", "reimage:domain=1"
 }
 
 #[derive(Resource, Default, Clone, Debug, Serialize, Deserialize)]
 pub struct ResearchState {
     pub pts: u32,
-    pub acquired: Vec<String>,       // tech ids
-    pub rituals: Vec<RitualDef>,     // loaded & unlocked
+    pub acquired: Vec<String>,   // tech ids
+    pub rituals: Vec<RitualDef>, // loaded & unlocked
 }
 
 impl ResearchState {
@@ -58,7 +58,7 @@ impl ResearchState {
         if self.has_tech(&tech.id) {
             return false;
         }
-        
+
         if !self.can_afford(tech.cost_pts) {
             return false;
         }
@@ -111,9 +111,7 @@ pub struct TechTree {
 
 impl TechTree {
     pub fn new() -> Self {
-        Self {
-            nodes: Vec::new(),
-        }
+        Self { nodes: Vec::new() }
     }
 
     pub fn add_tech(&mut self, tech: TechNode) {
@@ -151,9 +149,15 @@ pub fn create_default_tech_tree() -> TechTree {
         cost_pts: 10,
         requires: vec![],
         grants: vec![
-            TechGrant::Sensor { metric: "bandwidth_util".to_string() },
-            TechGrant::Sensor { metric: "corruption_field".to_string() },
-            TechGrant::Sensor { metric: "power_draw".to_string() },
+            TechGrant::Sensor {
+                metric: "bandwidth_util".to_string(),
+            },
+            TechGrant::Sensor {
+                metric: "corruption_field".to_string(),
+            },
+            TechGrant::Sensor {
+                metric: "power_draw".to_string(),
+            },
         ],
     });
 
@@ -164,9 +168,9 @@ pub fn create_default_tech_tree() -> TechTree {
         desc: "Enables dual-run pipeline mutations for fault tolerance".to_string(),
         cost_pts: 15,
         requires: vec!["truth_beacon".to_string()],
-        grants: vec![
-            TechGrant::UnlockOp { op: "Adjudicator".to_string() },
-        ],
+        grants: vec![TechGrant::UnlockOp {
+            op: "Adjudicator".to_string(),
+        }],
     });
 
     // NUMA Isolation - improves thermal management
@@ -177,8 +181,14 @@ pub fn create_default_tech_tree() -> TechTree {
         cost_pts: 20,
         requires: vec![],
         grants: vec![
-            TechGrant::Tunable { key: "thermal_min_throttle".to_string(), mult: 1.05 },
-            TechGrant::Tunable { key: "bandwidth_tail_exp".to_string(), mult: 0.95 },
+            TechGrant::Tunable {
+                key: "thermal_min_throttle".to_string(),
+                mult: 1.05,
+            },
+            TechGrant::Tunable {
+                key: "bandwidth_tail_exp".to_string(),
+                mult: 0.95,
+            },
         ],
     });
 
@@ -189,9 +199,9 @@ pub fn create_default_tech_tree() -> TechTree {
         desc: "Enables memory error correction and VRAM maintenance".to_string(),
         cost_pts: 25,
         requires: vec!["truth_beacon".to_string()],
-        grants: vec![
-            TechGrant::UnlockRitual { ritual_id: "ecc_scrub".to_string() },
-        ],
+        grants: vec![TechGrant::UnlockRitual {
+            ritual_id: "ecc_scrub".to_string(),
+        }],
     });
 
     // PCIe Lanes - improves bandwidth
@@ -201,9 +211,10 @@ pub fn create_default_tech_tree() -> TechTree {
         desc: "Increases PCIe bandwidth and reduces latency".to_string(),
         cost_pts: 18,
         requires: vec!["numa_isolation".to_string()],
-        grants: vec![
-            TechGrant::Tunable { key: "bandwidth_total_gbps".to_string(), mult: 1.2 },
-        ],
+        grants: vec![TechGrant::Tunable {
+            key: "bandwidth_total_gbps".to_string(),
+            mult: 1.2,
+        }],
     });
 
     // VRAM Pager - reduces VRAM pressure
@@ -214,8 +225,14 @@ pub fn create_default_tech_tree() -> TechTree {
         cost_pts: 22,
         requires: vec!["ecc_scrub".to_string()],
         grants: vec![
-            TechGrant::Tunable { key: "vram_gb".to_string(), mult: 1.15 },
-            TechGrant::Tunable { key: "sticky_fault_bias".to_string(), mult: 0.8 },
+            TechGrant::Tunable {
+                key: "vram_gb".to_string(),
+                mult: 1.15,
+            },
+            TechGrant::Tunable {
+                key: "sticky_fault_bias".to_string(),
+                mult: 0.8,
+            },
         ],
     });
 
@@ -223,7 +240,7 @@ pub fn create_default_tech_tree() -> TechTree {
 }
 
 pub fn research_progress_system(
-    mut research_state: ResMut<ResearchState>,
+    _research_state: ResMut<ResearchState>,
     // TODO: Add event reader for research requests
 ) {
     // This system will handle research progress and tech unlocks

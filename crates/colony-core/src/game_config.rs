@@ -1,10 +1,10 @@
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 use serde_json;
 // HashMap import removed - not used in this file
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct Difficulty {
-    pub name: String,                    // "Chill", "Nominal", "Abyssal"
+    pub name: String, // "Chill", "Nominal", "Abyssal"
     pub power_cap_mult: f32,
     pub heat_cap_mult: f32,
     pub bw_total_mult: f32,
@@ -29,10 +29,10 @@ impl Default for Difficulty {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct VictoryRules {
-    pub target_uptime_days: u32,         // win after maintaining SLA for N sim days
-    pub min_deadline_hit_pct: f32,       // e.g., 99.5
-    pub max_corruption_field: f32,       // e.g., 0.35
-    pub observation_window_days: u32,    // rolling window for SLA verification
+    pub target_uptime_days: u32,   // win after maintaining SLA for N sim days
+    pub min_deadline_hit_pct: f32, // e.g., 99.5
+    pub max_corruption_field: f32, // e.g., 0.35
+    pub observation_window_days: u32, // rolling window for SLA verification
 }
 
 impl Default for VictoryRules {
@@ -48,11 +48,11 @@ impl Default for VictoryRules {
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct LossRules {
-    pub hard_power_deficit_ticks: u32,   // exceed cap for X ticks
-    pub sustained_deadline_miss_pct: f32,// e.g., >5% over window
-    pub max_sticky_workers: u32,         // doom if too many quarantined
-    pub black_swan_chain_len: u32,       // doom if Y swans stack without cure
-    pub time_limit_days: Option<u32>,    // optional sudden death
+    pub hard_power_deficit_ticks: u32,    // exceed cap for X ticks
+    pub sustained_deadline_miss_pct: f32, // e.g., >5% over window
+    pub max_sticky_workers: u32,          // doom if too many quarantined
+    pub black_swan_chain_len: u32,        // doom if Y swans stack without cure
+    pub time_limit_days: Option<u32>,     // optional sudden death
 }
 
 impl Default for LossRules {
@@ -84,8 +84,8 @@ pub struct Scenario {
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct GameSetup {
     pub scenario: Scenario,
-    pub mods: Vec<String>,               // loaded mod IDs
-    pub tick_scale: String,              // "RealTime" | "Seconds:1" | "Days:1" | "Years:1..10"
+    pub mods: Vec<String>,  // loaded mod IDs
+    pub tick_scale: String, // "RealTime" | "Seconds:1" | "Days:1" | "Years:1..10"
 }
 
 impl GameSetup {
@@ -210,13 +210,13 @@ pub fn apply_difficulty_scaling(
 ) {
     // Scale power cap
     colony.power_cap_kw *= difficulty.power_cap_mult;
-    
+
     // Scale bandwidth
     colony.bandwidth_total_gbps *= difficulty.bw_total_mult;
-    
+
     // Scale fault rates
     corruption_tun.base_fault_rate *= difficulty.fault_rate_mult;
-    
+
     // Note: Heat caps and other tunables would be scaled here in a full implementation
 }
 
@@ -249,8 +249,11 @@ mod tests {
     fn test_scenario_loading() {
         let scenarios = load_scenarios().unwrap();
         assert!(!scenarios.is_empty());
-        
-        let first_light = scenarios.iter().find(|s| s.id == "first_light_chill").unwrap();
+
+        let first_light = scenarios
+            .iter()
+            .find(|s| s.id == "first_light_chill")
+            .unwrap();
         assert_eq!(first_light.name, "First Light (Chill)");
         assert_eq!(first_light.difficulty.name, "Chill");
     }
@@ -260,7 +263,7 @@ mod tests {
         let scenarios = load_scenarios().unwrap();
         let scenario = scenarios[0].clone();
         let setup = GameSetup::new(scenario);
-        
+
         assert_eq!(setup.mods, vec!["vanilla"]);
         assert_eq!(setup.tick_scale, "RealTime");
     }

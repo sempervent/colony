@@ -1,6 +1,13 @@
 # Knowledge Base: Debugging
 
-This article provides comprehensive guidance on debugging the Colony Simulator, covering debugging techniques, tools, and best practices for troubleshooting issues.
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
+
+This article provides comprehensive guidance on debugging the Colony Simulator,
+covering debugging techniques, tools, and best practices for troubleshooting
+issues.
 
 ## Overview
 
@@ -608,7 +615,9 @@ Avoid these debugging anti-patterns:
 
 ## Conclusion
 
-Debugging is an essential skill for developing and maintaining the Colony Simulator. By using the right tools and techniques, you can effectively identify and resolve issues.
+Debugging is an essential skill for developing and maintaining the Colony
+Simulator. By using the right tools and techniques, you can effectively identify
+and resolve issues.
 
 Key points to remember:
 
@@ -620,4 +629,5 @@ Key points to remember:
 
 ---
 
-**Effective debugging is key to maintaining a reliable and performant simulation.** 🏭🐛
+**Effective debugging is key to maintaining a reliable and performant
+simulation.** 🏭🐛

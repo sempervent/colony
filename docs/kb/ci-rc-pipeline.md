@@ -1,6 +1,13 @@
 # Knowledge Base: CI & RC Pipeline
 
-This article provides comprehensive guidance on the Continuous Integration (CI) and Release Candidate (RC) pipeline for the Colony Simulator, covering the build process, testing, and release management.
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
+
+This article provides comprehensive guidance on the Continuous Integration (CI)
+and Release Candidate (RC) pipeline for the Colony Simulator, covering the build
+process, testing, and release management.
 
 ## Overview
 
@@ -625,12 +632,12 @@ jobs:
       
       - name: Download RC
         run: |
-          wget https://github.com/colony-simulator/colony/releases/download/v${{ github.event.inputs.version }}/colony-linux-x86_64-${{ github.event.inputs.version }}.tar.gz
+          wget https://github.com/sempervent/colony/releases/download/v${{ github.event.inputs.version }}/colony-linux-x86_64-${{ github.event.inputs.version }}.tar.gz
       
       - name: Verify checksums
         run: |
-          wget https://github.com/colony-simulator/colony/releases/download/v${{ github.event.inputs.version }}/checksums.txt
-          wget https://github.com/colony-simulator/colony/releases/download/v${{ github.event.inputs.version }}/checksums.txt.asc
+          wget https://github.com/sempervent/colony/releases/download/v${{ github.event.inputs.version }}/checksums.txt
+          wget https://github.com/sempervent/colony/releases/download/v${{ github.event.inputs.version }}/checksums.txt.asc
           gpg --verify checksums.txt.asc checksums.txt
           sha256sum -c checksums.txt
       
@@ -837,7 +844,9 @@ jobs:
 
 ## Conclusion
 
-The CI & RC pipeline is essential for maintaining quality and reliability in the Colony Simulator. By following best practices and using the right tools, you can ensure smooth development and release processes.
+The CI & RC pipeline is essential for maintaining quality and reliability in the
+Colony Simulator. By following best practices and using the right tools, you can
+ensure smooth development and release processes.
 
 Key points to remember:
 

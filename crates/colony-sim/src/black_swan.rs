@@ -26,11 +26,25 @@ pub enum Trigger {
 
 #[derive(Debug, Clone)]
 pub enum Effect {
-    PipelineInsert { op: String, target: String },
-    Debt { multiplier: f32, duration_days: u32 },
-    UiIllusion { metric: String, offset: f32, duration_hours: u32 },
-    ThrottleAll { factor: f32 },
-    CorruptionField { delta: f32 },
+    PipelineInsert {
+        op: String,
+        target: String,
+    },
+    Debt {
+        multiplier: f32,
+        duration_days: u32,
+    },
+    UiIllusion {
+        metric: String,
+        offset: f32,
+        duration_hours: u32,
+    },
+    ThrottleAll {
+        factor: f32,
+    },
+    CorruptionField {
+        delta: f32,
+    },
 }
 
 impl BlackSwanEngine {
@@ -41,14 +55,30 @@ impl BlackSwanEngine {
                     id: "vram_ecc_propagation".to_string(),
                     name: "VRAM: Snow of Ash".to_string(),
                     triggers: vec![
-                        Trigger::BandwidthUtil { threshold: 0.95, window: 5 },
-                        Trigger::ThermalEvents { count: 3, window_seconds: 3600 },
+                        Trigger::BandwidthUtil {
+                            threshold: 0.95,
+                            window: 5,
+                        },
+                        Trigger::ThermalEvents {
+                            count: 3,
+                            window_seconds: 3600,
+                        },
                         Trigger::CorruptionField { threshold: 0.6 },
                     ],
                     effects: vec![
-                        Effect::PipelineInsert { op: "CRC".to_string(), target: "all_outbound".to_string() },
-                        Effect::Debt { multiplier: 1.08, duration_days: 7 },
-                        Effect::UiIllusion { metric: "temperature".to_string(), offset: -5.0, duration_hours: 12 },
+                        Effect::PipelineInsert {
+                            op: "CRC".to_string(),
+                            target: "all_outbound".to_string(),
+                        },
+                        Effect::Debt {
+                            multiplier: 1.08,
+                            duration_days: 7,
+                        },
+                        Effect::UiIllusion {
+                            metric: "temperature".to_string(),
+                            offset: -5.0,
+                            duration_hours: 12,
+                        },
                     ],
                     cure: Some("maintenance.run=memtest_vram,parts=3,time=8h".to_string()),
                     weight: 1.0,
@@ -57,7 +87,10 @@ impl BlackSwanEngine {
                     id: "thermal_cascade".to_string(),
                     name: "Thermal Cascade".to_string(),
                     triggers: vec![
-                        Trigger::BandwidthUtil { threshold: 0.9, window: 10 },
+                        Trigger::BandwidthUtil {
+                            threshold: 0.9,
+                            window: 10,
+                        },
                         Trigger::PowerDraw { threshold: 0.95 },
                     ],
                     effects: vec![
@@ -70,7 +103,15 @@ impl BlackSwanEngine {
             ],
         }
     }
+}
 
+impl Default for BlackSwanEngine {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl BlackSwanEngine {
     pub fn check_triggers(
         &self,
         colony: &Colony,
@@ -115,11 +156,13 @@ impl BlackSwanEngine {
             }
             Trigger::ThermalEvents { count, .. } => {
                 // Simplified: check if any yard is hot
-                yards.iter().filter(|yard| yard.heat > yard.heat_cap * 0.8).count() >= *count as usize
+                yards
+                    .iter()
+                    .filter(|yard| yard.heat > yard.heat_cap * 0.8)
+                    .count()
+                    >= *count as usize
             }
-            Trigger::CorruptionField { threshold } => {
-                colony.corruption_field > *threshold
-            }
+            Trigger::CorruptionField { threshold } => colony.corruption_field > *threshold,
             Trigger::PowerDraw { threshold } => {
                 let total_power: f32 = yards.iter().map(|yard| yard.power_draw_kw).sum();
                 total_power / colony.power_cap_kw > *threshold

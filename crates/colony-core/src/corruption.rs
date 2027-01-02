@@ -1,6 +1,6 @@
-use serde::{Serialize, Deserialize};
 use rand::SeedableRng;
 use rand_pcg::Pcg64;
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CorruptionTunables {
@@ -33,7 +33,7 @@ impl Default for CorruptionTunables {
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default, bevy::prelude::Resource)]
 pub struct CorruptionField {
-    pub global: f32,  // 0..1
+    pub global: f32, // 0..1
 }
 
 impl CorruptionField {
@@ -43,15 +43,16 @@ impl CorruptionField {
 }
 
 pub fn fault_probability(
-    base: f32, 
-    global: f32, 
-    worker: f32, 
-    heat_frac: f32, 
-    bw_util: f32, 
+    base: f32,
+    global: f32,
+    worker: f32,
+    heat_frac: f32,
+    bw_util: f32,
     queue_starvation: f32,
     t: &CorruptionTunables,
 ) -> f32 {
-    let stress = t.heat_weight * heat_frac + t.bw_weight * bw_util + t.starvation_weight * queue_starvation;
+    let stress =
+        t.heat_weight * heat_frac + t.bw_weight * bw_util + t.starvation_weight * queue_starvation;
     (base + global * 0.5 + worker * 0.5 + stress).clamp(0.0, 0.35) // cap soft faults
 }
 
@@ -63,30 +64,27 @@ pub fn tick_rng(seed: u64, tick: u64) -> Pcg64 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use rand::Rng;
 
     #[test]
     fn test_fault_probability_increases_with_stress() {
         let tunables = CorruptionTunables::default();
-        
+
         // Low stress scenario
-        let low_prob = fault_probability(
-            0.002, 0.0, 0.0, 0.0, 0.0, 0.0, &tunables
-        );
-        
+        let low_prob = fault_probability(0.002, 0.0, 0.0, 0.0, 0.0, 0.0, &tunables);
+
         // High stress scenario
-        let high_prob = fault_probability(
-            0.002, 0.5, 0.3, 0.8, 0.9, 0.7, &tunables
-        );
-        
+        let high_prob = fault_probability(0.002, 0.5, 0.3, 0.8, 0.9, 0.7, &tunables);
+
         assert!(high_prob > low_prob);
         assert!(high_prob <= 0.35); // Should be capped
     }
 
     #[test]
     fn test_tick_rng_deterministic() {
-        let rng1 = tick_rng(42, 100);
-        let rng2 = tick_rng(42, 100);
-        
+        let mut rng1 = tick_rng(42, 100);
+        let mut rng2 = tick_rng(42, 100);
+
         // Should produce same sequence
         assert_eq!(rng1.gen::<u32>(), rng2.gen::<u32>());
     }

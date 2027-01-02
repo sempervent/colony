@@ -1,6 +1,13 @@
 # Developer Docs: Victory & Loss Conditions
 
-The victory and loss system defines the end conditions for the Colony Simulator. This document explains how victory and loss conditions work, how to create custom conditions, and how the scoring system operates.
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
+
+The victory and loss system defines the end conditions for the Colony Simulator.
+This document explains how victory and loss conditions work, how to create
+custom conditions, and how the scoring system operates.
 
 ## Overview
 
@@ -589,4 +596,6 @@ mod integration_tests {
 
 ---
 
-**The victory and loss system provides clear objectives and meaningful end conditions. Understanding these systems is key to creating engaging and balanced gameplay experiences.** 🏭🏆
+**The victory and loss system provides clear objectives and meaningful end
+conditions. Understanding these systems is key to creating engaging and balanced
+gameplay experiences.** 🏭🏆

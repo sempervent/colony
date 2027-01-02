@@ -1,9 +1,9 @@
-site_name: Asynchronous Colony Simulator
-site_description: A comprehensive simulation of computational colonies with modding support
-site_author: Colony Simulator Team
-site_url: https://sempervent.github.io/colony
+site_name: Compute Colony
+site_description: Rust colony simulation with Bevy desktop and Axum headless modes
+site_author: Joshua Grant
+site_url: https://sempervent.github.io/colony/
 
-repo_name: colony-simulator/colony
+repo_name: sempervent/colony
 repo_url: https://github.com/sempervent/colony
 edit_uri: edit/main/docs/
 
@@ -79,22 +79,18 @@ plugins:
   - search:
       lang: en
   - mermaid2
-  - macros
   - git-revision-date-localized:
       enable_creation_date: true
 
 extra:
   social:
     - icon: fontawesome/brands/github
-      link: https://github.com/colony-simulator/colony
-    - icon: fontawesome/brands/discord
-      link: https://discord.gg/colony-simulator
-  version:
-    provider: mike
+      link: https://github.com/sempervent/colony
 
 nav:
   - Home: index.md
   - Getting Started: getting-started.md
+  - Status and limitations: status.md
   - Player Manual:
       - Basics: player-manual/basics.md
       - Desktop Application: player-manual/desktop.md

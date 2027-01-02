@@ -1,10 +1,18 @@
 # Reference: WebAssembly (WASM) ABI
 
-This document defines the Application Binary Interface (ABI) for WebAssembly modules in the Asynchronous Colony Simulator modding system.
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
+
+This document defines the Application Binary Interface (ABI) for WebAssembly
+modules in the Asynchronous Colony Simulator modding system.
 
 ## Overview
 
-WASM modules in the colony simulator communicate with the host through a well-defined ABI that ensures:
+WASM modules in the colony simulator communicate with the host through a
+well-defined ABI that ensures:
+
 - **Safety**: Sandboxed execution with controlled memory access
 - **Performance**: Efficient data transfer between host and WASM
 - **Determinism**: Reproducible execution for replay compatibility
@@ -14,7 +22,8 @@ WASM modules in the colony simulator communicate with the host through a well-de
 
 ### Linear Memory
 
-Each WASM module has access to a linear memory space that is managed by the host:
+Each WASM module has access to a linear memory space that is managed by the
+host:
 
 ```rust
 // Memory layout (conceptual)
@@ -80,11 +89,13 @@ pub extern "C" fn op_entrypoint(
 ```
 
 **Parameters:**
+
 - `abi_header_ptr`: Pointer to the ABI header structure
 - `workspace_ptr`: Pointer to the workspace memory region
 - `workspace_size`: Size of the workspace in bytes
 
 **Return Value:**
+
 - `0`: Success
 - `1`: General error
 - `2`: Insufficient output buffer space
@@ -130,7 +141,8 @@ extern "C" {
 
 ### Input Data Format
 
-Input data is provided as a contiguous byte array. The format depends on the Op type:
+Input data is provided as a contiguous byte array. The format depends on the Op
+type:
 
 ```rust
 // Example: Decode operation input
@@ -323,4 +335,5 @@ pub extern "C" fn op_entrypoint(
 }
 ```
 
-This ABI provides a robust foundation for creating high-performance, secure WASM operations that integrate seamlessly with the colony simulator's modding system.
+This ABI provides a robust foundation for creating high-performance, secure WASM
+operations that integrate seamlessly with the colony simulator's modding system.

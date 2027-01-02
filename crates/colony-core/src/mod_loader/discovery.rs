@@ -1,11 +1,11 @@
-use std::path::{Path, PathBuf};
-use walkdir::WalkDir;
 use anyhow::Result;
 use colony_modsdk::ModManifest;
+use std::path::Path;
+use walkdir::WalkDir;
 
 pub fn discover_mods_in_directory(mods_dir: &Path) -> Result<Vec<ModManifest>> {
     let mut manifests = Vec::new();
-    
+
     for entry in WalkDir::new(mods_dir)
         .into_iter()
         .filter_map(|e| e.ok())
@@ -16,7 +16,7 @@ pub fn discover_mods_in_directory(mods_dir: &Path) -> Result<Vec<ModManifest>> {
             manifests.push(manifest);
         }
     }
-    
+
     Ok(manifests)
 }
 

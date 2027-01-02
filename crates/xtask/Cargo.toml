@@ -2,6 +2,7 @@
 name = "xtask"
 version = "0.1.0"
 edition = "2021"
+license = "MIT"
 
 [[bin]]
 name = "xtask"
@@ -13,9 +14,13 @@ serde = { version = "1.0", features = ["derive"] }
 serde_json = "1.0"
 anyhow = "1.0"
 tokio = { version = "1.0", features = ["full"] }
-reqwest = { version = "0.11", features = ["json"] }
+reqwest = { version = "0.12", features = ["json"] }
 walkdir = "2.3"
 sha2 = "0.10"
 hex = "0.4"
-chrono = { version = "0.4", features = ["serde"] }
 colony-modsdk = { path = "../colony-modsdk" }
+
+[features]
+desktop = []
+can_real = []
+modbus_real = []

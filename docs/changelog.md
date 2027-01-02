@@ -1,13 +1,25 @@
 # Changelog
 
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and
+    limitations](status.md) and [Getting started](getting-started.md) for
+    commands that were executed against the current tree.
+
+!!! warning "Historical notes"
+    Entries below describe intended milestones. `sempervent/colony` currently
+    has no GitHub Releases, and several listed verification claims have not been
+    re-checked as a release pipeline. See [Status and limitations](status.md).
+
 All notable changes to the Colony Simulator are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+and this project adheres to [Semantic
+Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
 ### Added
+
 - Comprehensive documentation system with MkDocs
 - Knowledge base with performance tuning and debugging guides
 - Architecture diagrams and system overviews
@@ -18,6 +30,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.9.0-rc1] - 2024-01-15
 
 ### Added - M8: End-to-End Verification & Release Candidate
+
 - **Comprehensive Test Suite**: 95%+ test coverage across all crates
 - **Automated Verification Pipeline**: Complete CI/CD with GitHub Actions
 - **Security Audit**: Automated security scanning and vulnerability detection
@@ -30,6 +43,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Automated Sign-off**: Comprehensive verification checklist
 
 ### Technical Improvements
+
 - **Property Tests**: Proptest-based property testing for core systems
 - **Integration Tests**: End-to-end HTTP API testing
 - **Security Tests**: Adversarial testing for WASM/Lua sandboxing
@@ -39,6 +53,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Determinism Tests**: Seeded replay and event sequence verification
 
 ### Build System
+
 - **Makefile**: Comprehensive build automation with feature flags
 - **xtask**: Rust-based task runner for verification and packaging
 - **CI Pipeline**: GitHub Actions with matrix builds and automated testing
@@ -47,6 +62,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.8.0] - 2024-01-10
 
 ### Added - M7: Full Modding & Scripting SDK + Hot Reload + Secure Sandboxing
+
 - **WASM Host**: High-performance WebAssembly execution environment
   - Fuel limits (5M units) and memory limits (64MB)
   - Sandboxed execution with capability gating
@@ -70,6 +86,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - `colony-mod package` - Create distributable packages
 
 ### Security Features
+
 - **Capability Gating**: Fine-grained permission system
 - **Content Signing**: Cryptographic mod authenticity verification
 - **Sandboxing**: Isolated execution environments
@@ -77,6 +94,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Hot Reload Safety**: Secure atomic updates with rollback
 
 ### Modding APIs
+
 - **WASM ABI**: WebAssembly interface for custom operations
 - **Lua API**: Event-driven scripting interface
 - **Configuration System**: TOML-based mod configuration
@@ -85,6 +103,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.7.0] - 2024-01-05
 
 ### Added - M6: Victory/Loss + Session Control + Save/Load
+
 - **Victory System**: Comprehensive win condition evaluation
   - Uptime requirements (99%+ for specified duration)
   - Performance standards (99%+ deadline hit rate)
@@ -112,7 +131,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - KPI comparison within 0.1% tolerance
   - Debug and analysis capabilities
 
-### Technical Improvements
+### Technical Improvements ([0.7.0] - 2024-01-05)
+
 - **State Management**: Centralized simulation state
 - **Event System**: Comprehensive event logging and replay
 - **Serialization**: Efficient binary serialization
@@ -121,6 +141,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.6.0] - 2024-01-01
 
 ### Added - M5: Black Swans + Research + Mutations
+
 - **Black Swan System**: Unpredictable events that reshape colonies
   - Probability-based event triggering
   - Corruption and time-based multipliers
@@ -138,12 +159,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Mutation impact analysis
 
 ### Research Categories
+
 - **Efficiency**: Worker performance improvements
 - **Reliability**: Fault tolerance enhancements
 - **Capacity**: Resource limit increases
 - **Operations**: New processing capabilities
 
 ### Black Swan Event Types
+
 - **Positive**: Research breakthroughs, efficiency improvements
 - **Negative**: System failures, resource shortages
 - **Neutral**: System changes, new opportunities
@@ -151,6 +174,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.5.0] - 2023-12-28
 
 ### Added - M4: GPU Batching + VRAM Management + PCIe Bandwidth
+
 - **GPU Farm Workyard**: High-performance parallel processing
   - GPU worker management and scheduling
   - VRAM allocation and management
@@ -173,11 +197,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Bandwidth optimization strategies
 
 ### GPU Operations
+
 - **GpuPreprocess**: GPU data preparation
 - **Yolo**: AI inference operations
 - **GpuExport**: GPU data export and formatting
 
 ### Performance Improvements
+
 - **2x Throughput**: GPU batching provides significant performance gains
 - **Memory Efficiency**: Optimized VRAM usage and management
 - **Bandwidth Optimization**: Efficient PCIe bandwidth utilization
@@ -185,6 +211,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.4.0] - 2023-12-25
 
 ### Added - M3: Faults + Schedulers + Corruption
+
 - **Fault Injection System**: Comprehensive fault modeling
   - Transient faults (temporary, self-resolving)
   - Sticky faults (persistent, require intervention)
@@ -207,11 +234,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Recovery time optimization
 
 ### Fault Types
+
 - **Transient**: Temporary failures that resolve automatically
 - **Sticky**: Persistent failures requiring intervention
 - **Cascading**: Failures that trigger additional failures
 
 ### Scheduling Features
+
 - **Policy Comparison**: Performance analysis across scheduling policies
 - **Dynamic Switching**: Runtime policy changes
 - **Deadline Awareness**: EDF scheduling for time-critical operations
@@ -220,6 +249,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.3.0] - 2023-12-22
 
 ### Added - M2: I/O Bridge + Bandwidth + Latency
+
 - **I/O Bridge System**: External communication interface
   - UDP packet processing and routing
   - HTTP request handling and response
@@ -242,12 +272,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - I/O performance monitoring
 
 ### I/O Operations
+
 - **UDP Demux**: Network packet demultiplexing
 - **HTTP Parse**: Web request parsing and processing
 - **CAN Parse**: CAN bus message processing
 - **Modbus Parse**: Modbus protocol handling
 
 ### Performance Features
+
 - **Bandwidth Optimization**: Efficient network utilization
 - **Latency Reduction**: Minimize communication delays
 - **Queue Management**: Intelligent job queuing
@@ -256,6 +288,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.2.0] - 2023-12-20
 
 ### Added - M1: Basic Throughput + Power + Heat
+
 - **Core Simulation Engine**: Foundation of the colony simulator
   - Entity Component System (ECS) architecture
   - Tick-based simulation with configurable timing
@@ -288,6 +321,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Operation cost and work unit modeling
 
 ### Core Features
+
 - **Resource Management**: Power, heat, and bandwidth modeling
 - **Worker Management**: CPU, GPU, and I/O worker systems
 - **Operation Processing**: Basic data processing operations
@@ -297,6 +331,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [0.1.0] - 2023-12-15
 
 ### Added - Initial Release
+
 - **Project Foundation**: Basic project structure and setup
 - **Rust Workspace**: Multi-crate workspace organization
 - **Bevy Integration**: ECS framework integration
@@ -306,6 +341,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Testing Framework**: Unit and integration test setup
 
 ### Project Structure
+
 - **colony-core**: Core simulation engine
 - **colony-desktop**: Desktop GUI application
 - **colony-headless**: Headless server for API access
@@ -318,7 +354,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Version History Summary
 
 | Version | Milestone | Key Features | Release Date |
-|---------|-----------|--------------|--------------|
+| --------- | ----------- | -------------- | -------------- |
 | 0.9.0-rc1 | M8 | End-to-End Verification & Release Candidate | 2024-01-15 |
 | 0.8.0 | M7 | Full Modding & Scripting SDK + Hot Reload | 2024-01-10 |
 | 0.7.0 | M6 | Victory/Loss + Session Control + Save/Load | 2024-01-05 |
@@ -332,6 +368,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## Future Roadmap
 
 ### Planned Features
+
 - **M10**: Advanced AI and Machine Learning Integration
 - **M11**: Multiplayer and Collaborative Colonies
 - **M12**: Advanced Visualization and Analytics
@@ -339,6 +376,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **M14**: Enterprise Features and Scalability
 
 ### Community Contributions
+
 - **Mod Ecosystem**: Community-created mods and extensions
 - **Scenario Library**: User-generated scenarios and challenges
 - **Performance Optimizations**: Community-driven performance improvements
@@ -346,4 +384,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-**The Colony Simulator continues to evolve. Join us in building the future of computational simulation!** 🏭✨
+**The Colony Simulator continues to evolve. Join us in building the future of
+computational simulation!** 🏭✨

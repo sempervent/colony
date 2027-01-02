@@ -1,10 +1,10 @@
-use bevy::prelude::*;
-use serde::{Serialize, Deserialize};
 use super::{Op, Pipeline};
+use bevy::prelude::*;
+use serde::{Deserialize, Serialize};
 
 #[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct GeneTag {
-    pub tags: Vec<String>,     // e.g., ["crc_all", "dual_run", "kalman_inserted"]
+    pub tags: Vec<String>, // e.g., ["crc_all", "dual_run", "kalman_inserted"]
     pub generation: u32,
 }
 
@@ -131,17 +131,23 @@ pub fn parse_mutation_from_effect(
             let from_op = parse_op_from_string(from)?;
             let to_op = parse_op_from_string(to)?;
             // Find the index of the op to replace
-            let index = available_ops.iter().position(|op| std::mem::discriminant(op) == std::mem::discriminant(&from_op))?;
+            let index = available_ops
+                .iter()
+                .position(|op| std::mem::discriminant(op) == std::mem::discriminant(&from_op))?;
             Some(Mutation::Replace(index, to_op))
         }
         super::black_swan::Effect::RemoveOp { op, .. } => {
             let op_enum = parse_op_from_string(op)?;
-            let index = available_ops.iter().position(|o| std::mem::discriminant(o) == std::mem::discriminant(&op_enum))?;
+            let index = available_ops
+                .iter()
+                .position(|o| std::mem::discriminant(o) == std::mem::discriminant(&op_enum))?;
             Some(Mutation::Remove(index))
         }
         super::black_swan::Effect::BranchDualRun { adjudicator, .. } => {
             let adjudicator_op = parse_op_from_string(adjudicator)?;
-            Some(Mutation::BranchDualRun { adjudicator: adjudicator_op })
+            Some(Mutation::BranchDualRun {
+                adjudicator: adjudicator_op,
+            })
         }
         _ => None,
     }
@@ -176,7 +182,9 @@ fn parse_insertion_index(where_str: &str, ops: &[Op]) -> Option<usize> {
             // Try to parse "after:OpName" format
             if let Some(after_op) = where_str.strip_prefix("after:") {
                 let after_op_enum = parse_op_from_string(after_op)?;
-                let index = ops.iter().position(|op| std::mem::discriminant(op) == std::mem::discriminant(&after_op_enum))?;
+                let index = ops.iter().position(|op| {
+                    std::mem::discriminant(op) == std::mem::discriminant(&after_op_enum)
+                })?;
                 Some(index + 1)
             } else {
                 None
@@ -186,7 +194,7 @@ fn parse_insertion_index(where_str: &str, ops: &[Op]) -> Option<usize> {
 }
 
 pub fn mutation_commit_system(
-    mut genomes: Query<&mut PipelineGenome>,
+    _genomes: Query<&mut PipelineGenome>,
     // TODO: Add event reader for mutation requests
 ) {
     // This system will be called when mutations need to be applied
@@ -201,10 +209,10 @@ mod tests {
     fn test_gene_tag_operations() {
         let mut gene = GeneTag::new();
         assert_eq!(gene.generation, 0);
-        
+
         gene.add_tag("test_tag".to_string());
         assert!(gene.tags.contains(&"test_tag".to_string()));
-        
+
         gene.increment_generation();
         assert_eq!(gene.generation, 1);
     }
@@ -213,7 +221,7 @@ mod tests {
     fn test_pipeline_genome_creation() {
         let ops = vec![Op::Decode, Op::Kalman, Op::Export];
         let genome = PipelineGenome::new("test_pipeline".to_string(), ops.clone());
-        
+
         assert_eq!(genome.id, "test_pipeline");
         assert_eq!(genome.ops, ops);
         assert_eq!(genome.gene.generation, 0);
@@ -223,7 +231,7 @@ mod tests {
     fn test_mutation_insert() {
         let mut genome = PipelineGenome::new("test".to_string(), vec![Op::Decode, Op::Export]);
         let mutation = Mutation::Insert(Op::Kalman, 1);
-        
+
         assert!(apply_mutation(&mut genome, mutation));
         assert_eq!(genome.ops, vec![Op::Decode, Op::Kalman, Op::Export]);
         assert_eq!(genome.gene.generation, 1);
@@ -234,7 +242,7 @@ mod tests {
     fn test_mutation_replace() {
         let mut genome = PipelineGenome::new("test".to_string(), vec![Op::Decode, Op::Export]);
         let mutation = Mutation::Replace(0, Op::Kalman);
-        
+
         assert!(apply_mutation(&mut genome, mutation));
         assert_eq!(genome.ops, vec![Op::Kalman, Op::Export]);
         assert_eq!(genome.gene.generation, 1);
@@ -242,9 +250,10 @@ mod tests {
 
     #[test]
     fn test_mutation_remove() {
-        let mut genome = PipelineGenome::new("test".to_string(), vec![Op::Decode, Op::Kalman, Op::Export]);
+        let mut genome =
+            PipelineGenome::new("test".to_string(), vec![Op::Decode, Op::Kalman, Op::Export]);
         let mutation = Mutation::Remove(1);
-        
+
         assert!(apply_mutation(&mut genome, mutation));
         assert_eq!(genome.ops, vec![Op::Decode, Op::Export]);
         assert_eq!(genome.gene.generation, 1);
@@ -253,10 +262,15 @@ mod tests {
     #[test]
     fn test_mutation_branch_dual_run() {
         let mut genome = PipelineGenome::new("test".to_string(), vec![Op::Decode, Op::Export]);
-        let mutation = Mutation::BranchDualRun { adjudicator: Op::Crc };
-        
+        let mutation = Mutation::BranchDualRun {
+            adjudicator: Op::Crc,
+        };
+
         assert!(apply_mutation(&mut genome, mutation));
-        assert_eq!(genome.ops, vec![Op::Decode, Op::Export, Op::Decode, Op::Export, Op::Crc]);
+        assert_eq!(
+            genome.ops,
+            vec![Op::Decode, Op::Export, Op::Decode, Op::Export, Op::Crc]
+        );
         assert_eq!(genome.gene.generation, 1);
         assert!(genome.gene.tags.contains(&"dual_run".to_string()));
     }
@@ -271,7 +285,7 @@ mod tests {
     #[test]
     fn test_insertion_index_parsing() {
         let ops = vec![Op::Decode, Op::Kalman, Op::Export];
-        
+
         assert_eq!(parse_insertion_index("start", &ops), Some(0));
         assert_eq!(parse_insertion_index("end", &ops), Some(3));
         assert_eq!(parse_insertion_index("all_outbound", &ops), Some(3));

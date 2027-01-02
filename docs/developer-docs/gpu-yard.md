@@ -1,10 +1,19 @@
 # Developer Docs: GPU Yard
 
-The GPU Yard is a specialized workyard designed for GPU-intensive operations. This document explains how it works, its unique characteristics, and how to optimize GPU workloads in the Colony Simulator.
+!!! warning "Documentation status"
+    This chapter includes intended design. Prefer [Status and
+    limitations](../status.md) and [Getting started](../getting-started.md) for
+    commands that were executed against the current tree.
+
+The GPU Yard is a specialized workyard designed for GPU-intensive operations.
+This document explains how it works, its unique characteristics, and how to
+optimize GPU workloads in the Colony Simulator.
 
 ## Overview
 
-The GPU Yard represents a dedicated processing unit optimized for parallel computation tasks. Unlike CPU workyards that excel at sequential operations, the GPU Yard is designed for:
+The GPU Yard represents a dedicated processing unit optimized for parallel
+computation tasks. Unlike CPU workyards that excel at sequential operations, the
+GPU Yard is designed for:
 
 - **Parallel Processing**: Execute many operations simultaneously
 - **High Throughput**: Process large volumes of data
@@ -448,4 +457,6 @@ mod integration_tests {
 
 ---
 
-**The GPU Yard is a powerful component for high-performance computing tasks. Understanding its capabilities and limitations is key to building efficient simulations.** 🏭🎮
+**The GPU Yard is a powerful component for high-performance computing tasks.
+Understanding its capabilities and limitations is key to building efficient
+simulations.** 🏭🎮
