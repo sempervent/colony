@@ -34,7 +34,7 @@ fn create_sim_app(seed: u64) -> App {
     app.insert_resource(SlaTracker::new(7, 86400000 / 16));
     app.insert_resource(SimClock {
         tick_scale: TickScale::RealTime,
-        now: chrono::Utc::now(),
+        now: UtcDateTime::now(),
     });
     app
 }

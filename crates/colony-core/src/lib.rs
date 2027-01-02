@@ -94,7 +94,7 @@ impl Plugin for ColonyPlugin {
         // .insert_resource(HotReloadManager::new()) // TODO: Implement
         .insert_resource(SimClock {
             tick_scale: TickScale::RealTime,
-            now: chrono::Utc::now(),
+            now: UtcDateTime::now(),
         })
         .add_event::<WorkerReport>()
         .add_systems(Startup, setup)
@@ -195,7 +195,7 @@ fn setup(mut commands: Commands, mut jobq: ResMut<queue::JobQueue>) {
     }
 
     // Add some sample jobs to the queue
-    let now_tick = chrono::Utc::now().timestamp_millis() as u64 / 16;
+    let now_tick = unix_millis_now() / 16;
     jobq.push(
         Job {
             id: 1,

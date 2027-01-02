@@ -1,12 +1,48 @@
 use anyhow::Result;
-use chrono::{DateTime, Utc};
 use clap::{Parser, Subcommand};
-use serde::{Deserialize, Serialize};
+use serde::{Deserialize, Deserializer, Serialize, Serializer};
 use sha2::{Digest, Sha256};
 use std::collections::HashMap;
+use std::fmt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+struct UtcTimestamp {
+    unix_secs: i64,
+}
+
+impl UtcTimestamp {
+    fn now() -> Self {
+        Self {
+            unix_secs: SystemTime::now()
+                .duration_since(UNIX_EPOCH)
+                .map(|duration| duration.as_secs() as i64)
+                .unwrap_or(0),
+        }
+    }
+}
+
+impl fmt::Display for UtcTimestamp {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "{}", self.unix_secs)
+    }
+}
+
+impl Serialize for UtcTimestamp {
+    fn serialize<S: Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_i64(self.unix_secs)
+    }
+}
+
+impl<'de> Deserialize<'de> for UtcTimestamp {
+    fn deserialize<D: Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+        Ok(Self {
+            unix_secs: i64::deserialize(deserializer)?,
+        })
+    }
+}
 
 #[derive(Parser)]
 #[command(name = "xtask")]
@@ -70,7 +106,7 @@ enum TestSuite {
 
 #[derive(Debug, Serialize, Deserialize)]
 struct VerificationResult {
-    pub timestamp: DateTime<Utc>,
+    pub timestamp: UtcTimestamp,
     pub version: String,
     pub git_commit: String,
     pub suites: HashMap<String, SuiteResult>,
@@ -124,7 +160,7 @@ async fn run_verification_suite(no_bench: bool, no_audit: bool, output_dir: &Pat
     std::fs::create_dir_all(output_dir)?;
 
     let mut results = VerificationResult {
-        timestamp: Utc::now(),
+        timestamp: UtcTimestamp::now(),
         version: get_version()?,
         git_commit: get_git_commit()?,
         suites: HashMap::new(),
@@ -1171,7 +1207,7 @@ fn create_rc_report(version: &str, output_dir: &Path) -> Result<()> {
 
     report.push_str("# Colony Simulator Release Candidate Report\n\n");
     report.push_str(&format!("**Version:** {}\n", version));
-    report.push_str(&format!("**Build Date:** {}\n", Utc::now()));
+    report.push_str(&format!("**Build Date:** {}\n", UtcTimestamp::now()));
     report.push_str(&format!("**Git Commit:** {}\n\n", get_git_commit()?));
 
     report.push_str("## Contents\n\n");
@@ -1217,7 +1253,7 @@ mod tests {
     #[test]
     fn test_verification_result_creation() {
         let result = VerificationResult {
-            timestamp: Utc::now(),
+            timestamp: UtcTimestamp::now(),
             version: "v0.9.0-rc1".to_string(),
             git_commit: "abc123".to_string(),
             suites: HashMap::new(),

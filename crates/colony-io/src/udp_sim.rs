@@ -58,7 +58,7 @@ impl IoSource for UdpSimulator {
             }
 
             // Generate packet
-            let now = chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0) as u64;
+            let now = crate::clock::unix_nanos_now();
             let src = SocketAddr::new(
                 std::net::IpAddr::V4(std::net::Ipv4Addr::new(192, 168, 1, 100)),
                 12345,

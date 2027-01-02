@@ -121,7 +121,7 @@ inside the game.
 
 - `cargo build --workspace` succeeded on the verification host with vendored
   Lua 5.4. A system Lua `pkg-config` file was not required for that build.
-- `cargo test -p colony-core --lib` passed 75 tests on 2027-01-01. Colony-core
+- `cargo test -p colony-core --lib` passed 77 tests on 2027-01-01. Colony-core
   integration tests in `crates/colony-core/tests/` also passed on that host.
 - `cargo test --workspace --all-features` passed on the verification host on
   2027-01-01, including `colony-io` simulator tests and headless
@@ -135,11 +135,12 @@ inside the game.
   warnings`, multi-OS build, cargo-audit, cargo-deny, e2e). `deny.toml` is
   present for cargo-deny. `/metrics/summary` still includes canned metric
   fields alongside a `colony.power_draw_kw` value.
-- Local `cargo audit` reported 0 vulnerabilities and 16 allowed warnings.
-  Local `cargo deny check` failed on `RUSTSEC-2026-0543` because `chrono`
-  0.4 is unmaintained and has no patched release. Replacing it would be a
-  cross-crate rewrite, and `time` / `jiff` are not already in the graph.
-  Security Audit keeps `cargo deny check` failing on that advisory.
+- Local `cargo audit` reported 0 vulnerabilities and 15 allowed warnings.
+  `chrono` 0.4 was removed from the workspace because it is unmaintained
+  (RUSTSEC-2026-0543) with no patched release. Simulation and I/O timestamps
+  now use a standard-library UTC clock. Local `cargo deny check` passed with
+  `unmaintained = "workspace"` still set, so vulnerability and yanked
+  advisories remain denied.
 - Historical changelog entries for `0.9.0-rc1` describe coverage, SBOM, and
   release packaging. No matching GitHub Release exists.
 

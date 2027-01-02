@@ -22,7 +22,7 @@ impl UdpParser {
         let payload = data[8..length as usize].to_vec();
 
         Ok(IoPacket::Udp {
-            ts_ns: chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0) as u64,
+            ts_ns: crate::clock::unix_nanos_now(),
             src: "127.0.0.1:1234".parse().unwrap(),
             data: Bytes::from(payload),
         })
@@ -52,7 +52,7 @@ impl TcpParser {
 
         // TCP is not a valid IoPacket variant, use HttpReq instead
         Ok(IoPacket::HttpReq {
-            ts_ns: chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0) as u64,
+            ts_ns: crate::clock::unix_nanos_now(),
             path: "/tcp-data".to_string(),
             headers: vec![],
             body: payload,
@@ -100,7 +100,7 @@ impl HttpParser {
             };
 
             Ok(IoPacket::HttpResp {
-                ts_ns: chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0) as u64,
+                ts_ns: crate::clock::unix_nanos_now(),
                 code: status,
                 headers: headers.into_iter().collect(),
                 body: Bytes::from(body),
@@ -141,7 +141,7 @@ impl HttpParser {
             };
 
             Ok(IoPacket::HttpReq {
-                ts_ns: chrono::Utc::now().timestamp_nanos_opt().unwrap_or(0) as u64,
+                ts_ns: crate::clock::unix_nanos_now(),
                 path,
                 headers: headers.into_iter().collect(),
                 body: Bytes::from(body),

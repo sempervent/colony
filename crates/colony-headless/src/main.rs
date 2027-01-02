@@ -19,7 +19,7 @@ async fn main() {
     let app_state = AppState {
         clock: Arc::new(RwLock::new(SimClock {
             tick_scale: TickScale::RealTime,
-            now: chrono::Utc::now(),
+            now: colony_core::UtcDateTime::now(),
         })),
         colony: Arc::new(RwLock::new(Colony {
             power_cap_kw: 1000.0,
@@ -278,7 +278,7 @@ async fn create_job(
     };
 
     let job = Job {
-        id: chrono::Utc::now().timestamp_millis() as u64,
+        id: colony_core::unix_millis_now(),
         pipeline,
         qos,
         deadline_ms: request.deadline_ms,

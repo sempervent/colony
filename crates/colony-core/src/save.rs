@@ -1,3 +1,4 @@
+use super::{format_unix_seconds, unix_seconds_now};
 use serde::{Deserialize, Serialize};
 use serde_json;
 // HashMap import removed - not used in this file
@@ -73,7 +74,7 @@ impl SaveFileV1 {
             session_ctl: snapshot.session_ctl.clone(),
             replay_log: snapshot.replay_log.clone(),
             kpis: snapshot.kpi_summary,
-            timestamp: chrono::Utc::now().timestamp() as u64,
+            timestamp: unix_seconds_now(),
         }
     }
 }
@@ -187,9 +188,7 @@ pub struct SlotInfo {
 
 impl SlotInfo {
     pub fn format_timestamp(&self) -> String {
-        let dt = chrono::DateTime::from_timestamp(self.timestamp as i64, 0)
-            .unwrap_or_else(chrono::Utc::now);
-        dt.format("%Y-%m-%d %H:%M:%S").to_string()
+        format_unix_seconds(self.timestamp)
     }
 
     pub fn status(&self) -> String {

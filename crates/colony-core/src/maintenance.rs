@@ -1,9 +1,9 @@
-use crate::{Job, JobQueue, Op, Pipeline, QoS};
+use crate::{unix_millis_now, Job, JobQueue, Op, Pipeline, QoS};
 use bevy::prelude::*;
 
 pub fn enqueue_maintenance(_yard_entity: Entity, jobq: &mut JobQueue) {
     let maintenance_job = Job {
-        id: chrono::Utc::now().timestamp_millis() as u64,
+        id: unix_millis_now(),
         pipeline: Pipeline {
             ops: vec![Op::MaintenanceCool],
             mutation_tag: Some("maintenance".to_string()),

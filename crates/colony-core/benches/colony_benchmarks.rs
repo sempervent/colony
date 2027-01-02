@@ -205,7 +205,7 @@ fn benchmark_black_swan_scan(c: &mut Criterion) {
                 world.insert_resource(kpi_buffer);
                 world.insert_resource(SimClock {
                     tick_scale: TickScale::RealTime,
-                    now: chrono::Utc::now(),
+                    now: UtcDateTime::now(),
                 });
                 world.insert_resource(Debts::new());
 
@@ -240,7 +240,7 @@ fn benchmark_kpi_buffer_update(c: &mut Criterion) {
                 world.insert_resource(sample_colony());
                 world.insert_resource(SimClock {
                     tick_scale: TickScale::RealTime,
-                    now: chrono::Utc::now(),
+                    now: UtcDateTime::now(),
                 });
 
                 b.iter(|| {

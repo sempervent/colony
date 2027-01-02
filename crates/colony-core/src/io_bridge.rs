@@ -1,4 +1,4 @@
-use super::{Job, QoS};
+use super::{unix_millis_now, Job, QoS};
 use bevy::prelude::*;
 use colony_io::{
     HttpParser, HttpSimulator, IoPacket, IoParser, IoSimulatorConfig, IoSource, ParsedOp,
@@ -85,7 +85,7 @@ async fn enqueue_job_for_pipeline(
 ) {
     if let Some(pipeline) = super::pipelines::get_pipeline_by_id(pipeline_id) {
         let job = Job {
-            id: chrono::Utc::now().timestamp_millis() as u64,
+            id: unix_millis_now(),
             pipeline,
             qos: match pipeline_id {
                 "udp_telemetry_ingest" => QoS::Balanced,
