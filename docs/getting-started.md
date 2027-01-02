@@ -144,6 +144,24 @@ echoes the path. Treat replay as a stub HTTP surface plus in-core `ReplayLog`
 types, not as a verified playback product. Details: [Status and
 limitations](status.md).
 
+## Public documentation site
+
+The published site is
+[https://sempervent.github.io/colony/](https://sempervent.github.io/colony/).
+
+```bash
+curl -sS -o /dev/null -w '%{http_code}\n' \
+  https://sempervent.github.io/colony/
+curl -sS -o /dev/null -w '%{http_code}\n' \
+  https://sempervent.github.io/colony/getting-started/
+curl -sS -o /dev/null -w '%{http_code}\n' \
+  https://sempervent.github.io/colony/status/
+```
+
+On 2027-01-01, after the documentation workflow deployed from `main`,
+those URLs and the sitemap returned HTTP 200. Replay playback remains
+unverified.
+
 ## Commands that failed or were not verified
 
 | Command or claim | Result |
@@ -153,7 +171,6 @@ limitations](status.md).
 | `./target/release/colony-headless --scenario first_light_chill` | No scenario flag |
 | `./colony-desktop --check-requirements` | Desktop has no such flag |
 | Screenshot or recorded replay exhibit | No image or replay artifact available |
-| Live Pages site at `https://sempervent.github.io/colony/` | GitHub 404 until this documentation workflow deploys from `main` |
 
 ## Next
 
