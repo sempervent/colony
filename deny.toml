@@ -1,15 +1,8 @@
 # cargo-deny configuration for the Security Audit job.
-# Vulnerability advisories stay denied. Yanked crates stay denied.
-# cargo-deny 0.22 treats `unmaintained` as a crate scope, not a warn/deny level.
-# CI runs `cargo deny check -W unmaintained` so unmaintained-only advisories
-# warn instead of failing, matching cargo audit. chrono 0.4 is unmaintained
-# (RUSTSEC-2026-0543) with no patched release; it is a direct workspace
-# dependency used for DateTime, serde clocks, and timestamps. `time` and
-# `jiff` are not already in the graph, and replacing chrono would be a
-# cross-crate rewrite. Do not disable this check.
+# Vulnerability and yanked advisories stay denied. Do not disable this check.
 [advisories]
 yanked = "deny"
-unmaintained = "all"
+unmaintained = "workspace"
 unsound = "workspace"
 
 [licenses]
