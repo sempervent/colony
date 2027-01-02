@@ -127,6 +127,10 @@ inside the game.
   2027-01-01, including `colony-io` simulator tests and headless
   `e2e_integration`. Those e2e tests start `colony-headless` if `/health` is
   not already serving.
+- Linux `cargo test -p colony-headless --test e2e_integration --no-run`
+  compiled in Docker after the workspace Bevy dependency enabled `x11`.
+  `cargo bench --workspace --all-features -- --test` also compiled and ran
+  the updated `colony_benchmarks` cases in that Linux container.
 - `.github/workflows/verify.yml` describes a large matrix (fmt, clippy `-D
   warnings`, multi-OS build, cargo-audit, cargo-deny, e2e). `deny.toml` is
   present for cargo-deny. `/metrics/summary` still includes canned metric

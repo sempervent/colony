@@ -959,3 +959,6 @@ vendored
 RUSTSEC
 libasound
 liblua
+x11
+winit
+Docker
